@@ -200,10 +200,25 @@
     </ul>
     <div class="nav-right">
       <select class="currency-select" id="currency-nav"></select>
+      <button class="bw-toggle" id="bw-toggle" aria-expanded="false" aria-controls="bw-panel">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Quick Book
+        <svg class="chevron" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
       <a href="booking.html" class="nav-cta">Book Now</a>
     </div>
     <button class="nav-hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
   </nav>
+
+  <div class="bw-panel" id="bw-panel">
+    <div class="bw-inner">
+      <div class="bw-field"><span class="bw-lbl">Vehicle Type</span><select id="bw-type"><option value="">All Vehicles</option><option value="suv">Luxury SUV</option><option value="sports">Sports Car</option><option value="hatch">Hatchback</option><option value="4x4">4×4 / Off-Road</option></select></div>
+      <div class="bw-field"><span class="bw-lbl">Pickup Date</span><input type="date" id="bw-pickup"></div>
+      <div class="bw-field"><span class="bw-lbl">Return Date</span><input type="date" id="bw-return"></div>
+      <div class="bw-field"><span class="bw-lbl">Location</span><select id="bw-loc"><option value="">Any Location</option><option value="windhoek-cbd">Windhoek CBD</option><option value="hosea-airport">Hosea Kutako Airport</option><option value="swakopmund">Swakopmund</option><option value="walvis-bay">Walvis Bay</option><option value="oshakati">Oshakati</option></select></div>
+      <button class="btn-bw" id="bw-search">Search Cars <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+    </div>
+  </div>
 
   <!-- Page Header -->
   <div class="page-hdr">
@@ -670,6 +685,26 @@
     // Init first car
     showCar(0, 1);
     setTimeout(()=>ScrollTrigger.refresh(),300);
+
+    // Booking widget
+    (function(){
+      const toggle=document.getElementById('bw-toggle'),panel=document.getElementById('bw-panel');
+      if(!toggle||!panel)return;
+      const open=()=>{panel.classList.add('open');toggle.classList.add('open');toggle.setAttribute('aria-expanded','true');};
+      const close=()=>{panel.classList.remove('open');toggle.classList.remove('open');toggle.setAttribute('aria-expanded','false');};
+      toggle.addEventListener('click',e=>{e.stopPropagation();panel.classList.contains('open')?close():open();});
+      document.addEventListener('click',e=>{if(!panel.contains(e.target)&&e.target!==toggle)close();});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+      const today=new Date().toISOString().split('T')[0];
+      const pu=document.getElementById('bw-pickup'),re=document.getElementById('bw-return');
+      if(pu){pu.min=today;pu.addEventListener('change',()=>{if(re)re.min=pu.value;});}
+      if(re)re.min=today;
+      document.getElementById('bw-search')?.addEventListener('click',()=>{
+        const t=document.getElementById('bw-type')?.value||'',p2=document.getElementById('bw-pickup')?.value||'',r=document.getElementById('bw-return')?.value||'',l=document.getElementById('bw-loc')?.value||'';
+        const q=new URLSearchParams();if(t)q.set('category',t);if(p2)q.set('pickup',p2);if(r)q.set('return',r);if(l)q.set('location',l);
+        window.location.href='booking.html'+(q.toString()?'?'+q.toString():'');
+      });
+    })();
 
     // Mobile nav
     const hamburger = document.getElementById('hamburger');

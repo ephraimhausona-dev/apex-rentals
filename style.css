@@ -113,6 +113,43 @@ footer{background:var(--black);color:var(--white);padding:5rem 0 2rem}
 .footer-bottom a{color:rgba(255,255,255,.25);transition:color .2s}
 .footer-bottom a:hover{color:rgba(255,255,255,.6)}
 
+/* ─── BOOKING WIDGET ─────────────────────────────────────── */
+.bw-toggle{display:inline-flex;align-items:center;gap:.42rem;padding:.55rem 1.05rem;background:transparent;border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.82);font-family:var(--font-b);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;flex-shrink:0}
+.navbar.scrolled .bw-toggle{border-color:var(--gray-200);color:var(--black)}
+.bw-toggle:hover,.bw-toggle.open{background:var(--red)!important;border-color:var(--red)!important;color:var(--white)!important}
+.bw-toggle .chevron{transition:transform .25s var(--ease)}
+.bw-toggle.open .chevron{transform:rotate(180deg)}
+.bw-panel{position:fixed;top:var(--nav-h);left:0;right:0;z-index:990;background:rgba(4,4,4,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.07);padding:1.25rem var(--pad) 1.5rem;transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .38s var(--ease),opacity .38s var(--ease)}
+.bw-panel.open{transform:translateY(0);opacity:1;pointer-events:auto}
+.bw-inner{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:1rem;align-items:end;max-width:var(--max);margin:0 auto}
+.bw-field{display:flex;flex-direction:column;gap:.3rem}
+.bw-lbl{font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.bw-field input,.bw-field select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--white);font-family:var(--font-b);font-size:.82rem;padding:.68rem .85rem;outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none;width:100%}
+.bw-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;background-color:rgba(255,255,255,.06);padding-right:2rem}
+.bw-field input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.35}
+.bw-field input:focus,.bw-field select:focus{border-color:var(--red);outline:none}
+.bw-field option{background:#111;color:var(--white)}
+.btn-bw{padding:.72rem 1.6rem;background:var(--red);color:var(--white);border:none;font-family:var(--font-b);font-size:.74rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;transition:background .2s;display:inline-flex;align-items:center;gap:.5rem;height:fit-content;align-self:end}
+.btn-bw:hover{background:var(--red-dark)}
+@media(max-width:1024px){.bw-inner{grid-template-columns:1fr 1fr;row-gap:.75rem}.btn-bw{grid-column:1/-1}.bw-toggle{display:none}}
+@media(max-width:640px){.bw-inner{grid-template-columns:1fr}}
+
+/* ─── VIDEO SCROLL ZONES (Prism + Cube) ──────────────────── */
+.vid-zone{position:relative}
+.vid-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+.vid-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vid-overlay-l{position:absolute;inset:0;background:linear-gradient(105deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.38) 50%,rgba(0,0,0,.06) 100%)}
+.vid-overlay-c{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.08) 0%,rgba(0,0,0,.78) 65%)}
+.vid-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);padding-top:var(--nav-h)}
+.vid-content.vc-center{align-items:center;text-align:center}
+.vid-eyebrow{font-size:.68rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--red);margin-bottom:1.25rem;display:block}
+.vid-title{font-family:var(--font-d);font-size:clamp(3rem,7vw,8rem);font-weight:900;color:var(--white);line-height:.92;letter-spacing:-.03em;margin-bottom:1.75rem}
+.vid-title em{font-style:italic;color:rgba(255,255,255,.5);display:block}
+.vid-sub{font-size:clamp(.88rem,1.3vw,1.05rem);color:rgba(255,255,255,.58);max-width:44ch;line-height:1.82;margin-bottom:2.5rem}
+.vid-sub.vs-center{text-align:center;margin-left:auto;margin-right:auto}
+.vid-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,255,255,.07)}
+.vid-progress-bar{height:100%;width:0%;background:var(--red);box-shadow:0 0 10px rgba(232,0,29,.6);transition:width .08s linear}
+
 /* ─── FLEET SHOWCASE (home page slideshow) ───────────────── */
 .fleet-showcase{position:relative;background:var(--dark);overflow:hidden;display:flex;flex-direction:column}
 .fc-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
