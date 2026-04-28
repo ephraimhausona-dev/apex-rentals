@@ -1,889 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Apex Rentals — Premium Car Hire in Namibia. Drive. Elevated.">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="description" content="Apex Rentals — Namibia's premier premium car hire. Drive. Elevated.">
   <title>Apex Rentals | Drive. Elevated.</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-
+  <script src="cars-data.js"></script>
   <style>
-    /* ─── DESIGN TOKENS ─────────────────────────────────────────── */
-    :root {
-      --white:      #FFFFFF;
-      --black:      #0A0A0A;
-      --red:        #E8001D;
-      --red-dark:   #B8001A;
-      --gray-100:   #F5F5F5;
-      --gray-200:   #E8E8E8;
-      --gray-400:   #9A9A9A;
-      --gray-600:   #555555;
-
-      --font-display: 'Playfair Display', Georgia, serif;
-      --font-body:    'Inter', system-ui, sans-serif;
-
-      --container-max: 1440px;
-      --container-pad: clamp(1.5rem, 5vw, 5rem);
-      --navbar-h: 80px;
-
-      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-fast: 0.2s;
-      --dur-med:  0.4s;
-      --dur-slow: 0.8s;
-
-      --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
-      --shadow-card-hover: 0 20px 60px rgba(0,0,0,0.15);
-      --shadow-red:        0 8px 32px rgba(232,0,29,0.28);
-    }
-
-    /* ─── RESET ─────────────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: 16px; scroll-behavior: auto; }
-    body {
-      font-family: var(--font-body);
-      background: var(--white);
-      color: var(--black);
-      overflow-x: hidden;
-      cursor: none;
-    }
-    img { display: block; max-width: 100%; }
-    a { text-decoration: none; color: inherit; }
-    button { font-family: var(--font-body); }
-    input, select, textarea, button { cursor: none !important; }
-
-    /* ─── UTILITIES ─────────────────────────────────────────────── */
-    .container {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 0 var(--container-pad);
-    }
-    .section-label {
-      font-family: var(--font-body);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--red);
-      display: block;
-      margin-bottom: 1rem;
-    }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.9rem 2.2rem;
-      background: var(--red);
-      color: var(--white);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: none;
-      transition: background var(--dur-fast) var(--ease-out),
-                  box-shadow var(--dur-fast) var(--ease-out),
-                  transform var(--dur-fast) var(--ease-out);
-    }
-    .btn-primary:hover {
-      background: var(--red-dark);
-      box-shadow: var(--shadow-red);
-      transform: translateY(-1px);
-    }
-    .btn-primary svg { transition: transform var(--dur-fast) var(--ease-out); }
-    .btn-primary:hover svg { transform: translateX(4px); }
-
-    /* ─── CUSTOM CURSOR ─────────────────────────────────────────── */
-    #cursor-dot, #cursor-outline {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      border-radius: 50%;
-      top: 0; left: 0;
-    }
-    #cursor-dot {
-      width: 6px; height: 6px;
-      background: var(--red);
-      transform: translate(-50%, -50%);
-    }
-    #cursor-outline {
-      width: 36px; height: 36px;
-      border: 1.5px solid rgba(232,0,29,0.5);
-      transform: translate(-50%, -50%);
-      transition: width 0.25s var(--ease-out),
-                  height 0.25s var(--ease-out),
-                  border-color 0.25s var(--ease-out),
-                  background 0.25s var(--ease-out);
-    }
-    body.cursor-hover #cursor-outline {
-      width: 56px; height: 56px;
-      border-color: var(--red);
-    }
-    body.cursor-view #cursor-outline {
-      width: 72px; height: 72px;
-      background: var(--red);
-      border-color: var(--red);
-    }
-    body.cursor-view #cursor-dot { opacity: 0; }
-
-    /* ─── NAVBAR ────────────────────────────────────────────────── */
-    .navbar {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 1000;
-      height: var(--navbar-h);
-      display: flex; align-items: center;
-      padding: 0 var(--container-pad);
-      gap: 2rem;
-      background: transparent;
-      transition: background var(--dur-med) var(--ease-out),
-                  box-shadow var(--dur-med) var(--ease-out);
-    }
-    .navbar.scrolled {
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 1px 0 var(--gray-200);
-    }
-    .nav-logo {
-      font-family: var(--font-display);
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--white);
-      letter-spacing: -0.02em;
-      flex-shrink: 0;
-      transition: color var(--dur-med) var(--ease-out);
-    }
-    .nav-logo span { color: var(--red); }
-    .navbar.scrolled .nav-logo { color: var(--black); }
-    .nav-links {
-      display: flex; list-style: none;
-      gap: 2.5rem; margin: 0 auto;
-    }
-    .nav-links a {
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.85);
-      transition: color var(--dur-fast) var(--ease-out);
-    }
-    .nav-links a:hover { color: var(--white); }
-    .navbar.scrolled .nav-links a { color: var(--gray-600); }
-    .navbar.scrolled .nav-links a:hover { color: var(--black); }
-    .nav-right {
-      display: flex; align-items: center; gap: 1.25rem;
-      flex-shrink: 0;
-    }
-    .currency-selector {
-      appearance: none;
-      border: 1px solid rgba(255,255,255,0.35);
-      background: transparent;
-      color: rgba(255,255,255,0.85);
-      font-family: var(--font-body);
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.4rem 1.8rem 0.4rem 0.75rem;
-      letter-spacing: 0.06em;
-      outline: none;
-      transition: border-color var(--dur-fast) var(--ease-out),
-                  color var(--dur-med) var(--ease-out),
-                  background var(--dur-med) var(--ease-out);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.5rem center;
-    }
-    .currency-selector:hover { border-color: rgba(255,255,255,0.7); }
-    .navbar.scrolled .currency-selector {
-      border-color: var(--gray-200);
-      color: var(--black);
-      background-color: var(--white);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230A0A0A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    }
-    .nav-cta {
-      padding: 0.65rem 1.6rem;
-      background: var(--red);
-      color: var(--white);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: none;
-      transition: background var(--dur-fast) var(--ease-out),
-                  box-shadow var(--dur-fast) var(--ease-out);
-    }
-    .nav-cta:hover {
-      background: var(--red-dark);
-      box-shadow: var(--shadow-red);
-    }
-    .nav-hamburger {
-      display: none;
-      flex-direction: column; gap: 5px;
-      background: none; border: none; padding: 4px;
-    }
-    .nav-hamburger span {
-      display: block; width: 24px; height: 1.5px;
-      background: var(--white);
-      transition: background var(--dur-med) var(--ease-out);
-    }
-    .navbar.scrolled .nav-hamburger span { background: var(--black); }
-
-    /* ─── HERO ──────────────────────────────────────────────────── */
-    .hero-scroll-zone {
-      height: 500vh;
-      position: relative;
-    }
-    .hero-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #hero-video {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(
-        135deg,
-        rgba(0,0,0,0.60) 0%,
-        rgba(0,0,0,0.25) 55%,
-        rgba(0,0,0,0.45) 100%
-      );
-    }
-    .hero-content {
-      position: absolute; inset: 0;
-      display: flex; flex-direction: column;
-      justify-content: center;
-      padding: 0 var(--container-pad);
-      padding-top: var(--navbar-h);
-    }
-    .hero-eyebrow {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--red);
-      margin-bottom: 1.5rem;
-    }
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(3.8rem, 8.5vw, 9.5rem);
-      font-weight: 900;
-      color: var(--white);
-      line-height: 0.92;
-      letter-spacing: -0.03em;
-      max-width: 11ch;
-      margin-bottom: 2rem;
-    }
-    .hero-title em {
-      font-style: italic;
-      color: var(--red);
-      display: block;
-    }
-    .hero-subtitle {
-      font-size: clamp(0.9rem, 1.5vw, 1.1rem);
-      font-weight: 300;
-      color: rgba(255,255,255,0.75);
-      max-width: 38ch;
-      line-height: 1.7;
-      margin-bottom: 2.5rem;
-    }
-    .hero-scroll-hint {
-      position: absolute;
-      bottom: 2.5rem;
-      left: var(--container-pad);
-      display: flex; align-items: center; gap: 0.75rem;
-      color: rgba(255,255,255,0.5);
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-    }
-    .hero-scroll-hint::before {
-      content: '';
-      display: block;
-      width: 40px; height: 1px;
-      background: rgba(255,255,255,0.4);
-    }
-    .hero-badge {
-      position: absolute;
-      bottom: 2.5rem; right: var(--container-pad);
-      width: 90px; height: 90px;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .hero-badge-inner {
-      text-align: center;
-    }
-    .hero-badge-inner .num {
-      font-family: var(--font-display);
-      font-size: 1.8rem;
-      font-weight: 900;
-      color: var(--white);
-      line-height: 1;
-    }
-    .hero-badge-inner .label {
-      font-size: 0.55rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.6);
-      line-height: 1.3;
-    }
-
-    /* ─── FLEET ─────────────────────────────────────────────────── */
-    .fleet {
-      padding: 8rem 0 6rem;
-      background: var(--white);
-    }
-    .fleet-header {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: 4rem;
-      margin-bottom: 4rem;
-    }
-    .fleet-header-img-wrap {
-      position: relative;
-      overflow: hidden;
-    }
-    .fleet-header-img-wrap::after {
-      content: '';
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg, transparent 60%, rgba(232,0,29,0.08) 100%);
-    }
-    .fleet-header-img {
-      width: 100%;
-      height: 320px;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      transition: transform 0.8s var(--ease-out);
-    }
-    .fleet-header-img-wrap:hover .fleet-header-img { transform: scale(1.03); }
-    .fleet-header-text .section-label { margin-bottom: 1.25rem; }
-    .fleet-header-text h2 {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 3.5vw, 3.2rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-bottom: 1.25rem;
-    }
-    .fleet-header-text p {
-      font-size: 0.95rem;
-      color: var(--gray-600);
-      line-height: 1.75;
-      max-width: 44ch;
-    }
-    .fleet-filters {
-      display: flex; gap: 0.5rem;
-      margin-bottom: 3rem;
-      flex-wrap: wrap;
-    }
-    .filter-tab {
-      padding: 0.55rem 1.5rem;
-      border: 1px solid var(--gray-200);
-      background: transparent;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gray-600);
-      transition: all var(--dur-fast) var(--ease-out);
-    }
-    .filter-tab:hover,
-    .filter-tab.active {
-      background: var(--black);
-      color: var(--white);
-      border-color: var(--black);
-    }
-    .filter-tab.active { border-color: var(--black); }
-    .fleet-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.5rem;
-    }
-
-    /* ─── CAR CARD ──────────────────────────────────────────────── */
-    .car-card {
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: box-shadow var(--dur-med) var(--ease-out),
-                  border-color var(--dur-med) var(--ease-out);
-    }
-    .car-card:hover {
-      box-shadow: var(--shadow-card-hover);
-      border-color: var(--gray-400);
-    }
-    .card-slideshow {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
-    }
-    .card-slideshow img {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transition: opacity 0.55s var(--ease-out);
-    }
-    .card-slideshow img.active { opacity: 1; }
-    .slide-dots {
-      position: absolute; bottom: 10px; left: 50%;
-      transform: translateX(-50%);
-      display: flex; gap: 5px;
-      z-index: 2;
-    }
-    .slide-dot {
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.45);
-      transition: background 0.2s, transform 0.2s;
-    }
-    .slide-dot.active {
-      background: var(--white);
-      transform: scale(1.3);
-    }
-    .card-category-badge {
-      position: absolute; top: 12px; left: 12px;
-      padding: 0.25rem 0.65rem;
-      background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(8px);
-      color: var(--white);
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      z-index: 2;
-    }
-    .card-body { padding: 1.25rem 1.35rem 1.35rem; }
-    .car-name {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-    .specs-chips {
-      display: flex; flex-wrap: wrap; gap: 0.35rem;
-      margin-bottom: 1rem;
-    }
-    .chip {
-      padding: 0.22rem 0.6rem;
-      background: var(--gray-100);
-      font-size: 0.65rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: var(--gray-600);
-    }
-    .card-footer {
-      display: flex; align-items: flex-end;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-top: 0.25rem;
-    }
-    .card-price { line-height: 1; }
-    .price-amount {
-      font-family: var(--font-display);
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--black);
-    }
-    .price-meta {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--gray-400);
-      margin-top: 0.2rem;
-      letter-spacing: 0.04em;
-    }
-    .btn-book-car {
-      padding: 0.65rem 1.1rem;
-      background: var(--black);
-      color: var(--white);
-      border: none;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background var(--dur-fast) var(--ease-out),
-                  box-shadow var(--dur-fast) var(--ease-out);
-    }
-    .btn-book-car:hover {
-      background: var(--red);
-      box-shadow: var(--shadow-red);
-    }
-
-    /* ─── BOOKING ───────────────────────────────────────────────── */
-    .booking {
-      padding: 8rem 0;
-      background: var(--gray-100);
-    }
-    .booking-header {
-      text-align: center;
-      margin-bottom: 4rem;
-    }
-    .booking-header h2 {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 3.5vw, 3rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-    }
-    .booking-header p {
-      color: var(--gray-600);
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
-    .booking-steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      align-items: start;
-    }
-    .step {
-      background: var(--white);
-      padding: 2rem 1.75rem 1.75rem;
-      border: 1px solid var(--gray-200);
-    }
-    .step-number {
-      width: 42px; height: 42px;
-      border: 2px solid var(--red);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-display);
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--red);
-      margin-bottom: 1.25rem;
-    }
-    .step h3 {
-      font-family: var(--font-display);
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 0.4rem;
-    }
-    .step > p {
-      font-size: 0.82rem;
-      color: var(--gray-600);
-      margin-bottom: 1.5rem;
-      line-height: 1.5;
-    }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gray-600);
-      margin-bottom: 0.4rem;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--gray-200);
-      background: var(--white);
-      font-family: var(--font-body);
-      font-size: 0.875rem;
-      color: var(--black);
-      outline: none;
-      appearance: none;
-      transition: border-color var(--dur-fast) var(--ease-out);
-    }
-    .form-group select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230A0A0A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 1rem center;
-      background-color: var(--white);
-      padding-right: 2.5rem;
-    }
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus { border-color: var(--red); }
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .price-summary {
-      display: none;
-      margin-top: 1.25rem;
-      padding: 1.25rem;
-      background: var(--black);
-      color: var(--white);
-    }
-    .price-summary .summary-line {
-      display: flex; justify-content: space-between;
-      font-size: 0.8rem;
-      color: rgba(255,255,255,0.65);
-      margin-bottom: 0.5rem;
-    }
-    .price-summary .summary-total {
-      display: flex; justify-content: space-between; align-items: baseline;
-      border-top: 1px solid rgba(255,255,255,0.15);
-      padding-top: 0.75rem;
-      margin-top: 0.5rem;
-    }
-    .price-summary .summary-total span:first-child {
-      font-size: 0.72rem; font-weight: 600;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-    }
-    .total-price {
-      font-family: var(--font-display);
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--red);
-    }
-    .summary-note {
-      font-size: 0.68rem;
-      color: rgba(255,255,255,0.35);
-      margin-top: 0.75rem;
-      line-height: 1.5;
-    }
-    .btn-submit {
-      width: 100%;
-      padding: 1rem;
-      background: var(--red);
-      color: var(--white);
-      border: none;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-top: 1.25rem;
-      transition: background var(--dur-fast) var(--ease-out),
-                  box-shadow var(--dur-fast) var(--ease-out);
-    }
-    .btn-submit:hover { background: var(--red-dark); box-shadow: var(--shadow-red); }
-    .btn-submit:disabled { opacity: 0.6; }
-
-    /* ─── ABOUT ─────────────────────────────────────────────────── */
-    .about {
-      padding: 8rem 0;
-      background: var(--white);
-    }
-    .about-inner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6rem;
-      align-items: center;
-    }
-    .about-left .section-label { margin-bottom: 1.25rem; }
-    .about-left h2 {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 3.5vw, 3.2rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-bottom: 1.75rem;
-      overflow: hidden;
-    }
-    .about-left p {
-      font-size: 0.95rem;
-      color: var(--gray-600);
-      line-height: 1.8;
-      margin-bottom: 1.25rem;
-    }
-    .about-left p:last-of-type { margin-bottom: 2rem; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-    }
-    .stat-item {
-      border-top: 2px solid var(--red);
-      padding-top: 1.25rem;
-    }
-    .stat-number {
-      font-family: var(--font-display);
-      font-size: clamp(2.8rem, 5vw, 4.5rem);
-      font-weight: 900;
-      display: block;
-      line-height: 1;
-      margin-bottom: 0.35rem;
-    }
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--gray-600);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    /* ─── FOOTER ────────────────────────────────────────────────── */
-    footer {
-      background: var(--black);
-      color: var(--white);
-      padding: 5rem 0 2rem;
-    }
-    .footer-top {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
-      gap: 3rem;
-      padding-bottom: 4rem;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 2rem;
-    }
-    .footer-logo {
-      font-family: var(--font-display);
-      font-size: 1.6rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      margin-bottom: 1rem;
-    }
-    .footer-logo span { color: var(--red); }
-    .footer-tagline {
-      font-size: 0.85rem;
-      color: rgba(255,255,255,0.45);
-      line-height: 1.7;
-      margin-bottom: 1.5rem;
-      max-width: 30ch;
-    }
-    .social-icons { display: flex; gap: 0.75rem; }
-    .social-icon {
-      width: 38px; height: 38px;
-      border: 1px solid rgba(255,255,255,0.18);
-      display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.6);
-      transition: border-color var(--dur-fast) var(--ease-out),
-                  background var(--dur-fast) var(--ease-out),
-                  color var(--dur-fast) var(--ease-out);
-    }
-    .social-icon:hover {
-      border-color: var(--red);
-      background: var(--red);
-      color: var(--white);
-    }
-    .footer-col h4 {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.35);
-      margin-bottom: 1.25rem;
-    }
-    .footer-col ul { list-style: none; }
-    .footer-col ul li { margin-bottom: 0.7rem; }
-    .footer-col ul li a {
-      font-size: 0.875rem;
-      color: rgba(255,255,255,0.6);
-      transition: color var(--dur-fast) var(--ease-out);
-    }
-    .footer-col ul li a:hover { color: var(--white); }
-    .footer-contact p {
-      font-size: 0.85rem;
-      color: rgba(255,255,255,0.6);
-      line-height: 1.8;
-    }
-    .footer-contact strong {
-      font-weight: 500;
-      color: rgba(255,255,255,0.85);
-    }
-    .footer-contact .whatsapp-link {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      font-size: 0.8rem;
-      color: var(--red);
-      margin-top: 0.75rem;
-    }
-    .footer-currency-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 0;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 1rem;
-    }
-    .footer-currency-row label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.35);
-    }
-    .footer-currency-row .currency-selector {
-      border-color: rgba(255,255,255,0.18);
-      color: rgba(255,255,255,0.7);
-      font-size: 0.8rem;
-      padding: 0.35rem 1.8rem 0.35rem 0.6rem;
-    }
-    .footer-bottom {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.72rem;
-      color: rgba(255,255,255,0.25);
-    }
-    .footer-bottom a { color: rgba(255,255,255,0.25); transition: color var(--dur-fast); }
-    .footer-bottom a:hover { color: rgba(255,255,255,0.6); }
-
-    /* ─── RESPONSIVE ────────────────────────────────────────────── */
-    @media (max-width: 1200px) {
-      .fleet-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 1024px) {
-      .fleet-grid { grid-template-columns: repeat(2, 1fr); }
-      .fleet-header { grid-template-columns: 1fr; gap: 2rem; }
-      .fleet-header-img { height: 240px; }
-      .about-inner { grid-template-columns: 1fr; gap: 4rem; }
-      .booking-steps { grid-template-columns: 1fr; }
-      .footer-top { grid-template-columns: 1fr 1fr; row-gap: 2.5rem; }
-      .nav-links { display: none; }
-      .nav-hamburger { display: flex; }
-    }
-    @media (max-width: 640px) {
-      .fleet-grid { grid-template-columns: 1fr; }
-      .hero-title { font-size: clamp(3rem, 13vw, 5rem); }
-      .stats-grid { grid-template-columns: 1fr 1fr; }
-      .footer-top { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
-      #cursor-dot, #cursor-outline { display: none; }
-      body { cursor: auto; }
-      input, select, textarea, button { cursor: auto !important; }
-    }
-
-    /* ─── ANIMATION INIT STATES ─────────────────────────────────── */
-    .hero-content { opacity: 0; }
-    .car-card { opacity: 0; }
-    .step { opacity: 0; }
-    .stat-item { opacity: 0; }
+    /* ─── HERO ──────────────────────────── */
+    .hero-zone{height:500vh;position:relative}
+    .hero-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+    #hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.22) 55%,rgba(0,0,0,.48) 100%)}
+    .hero-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);padding-top:var(--nav-h)}
+    .hero-eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--red);margin-bottom:1.5rem}
+    .hero-title{font-family:var(--font-d);font-size:clamp(3.8rem,8.5vw,9.5rem);font-weight:900;color:var(--white);line-height:.92;letter-spacing:-.03em;max-width:11ch;margin-bottom:2rem}
+    .hero-title em{font-style:italic;color:var(--red);display:block}
+    .hero-sub{font-size:clamp(.9rem,1.5vw,1.1rem);font-weight:300;color:rgba(255,255,255,.72);max-width:40ch;line-height:1.75;margin-bottom:2.5rem}
+    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap}
+    .hero-scroll-hint{position:absolute;bottom:2.5rem;left:var(--pad);display:flex;align-items:center;gap:.75rem;color:rgba(255,255,255,.45);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase}
+    .hero-scroll-hint::before{content:'';display:block;width:40px;height:1px;background:rgba(255,255,255,.35)}
+    .hero-badge{position:absolute;bottom:2.5rem;right:var(--pad);width:88px;height:88px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center}
+    .hero-badge .num{font-family:var(--font-d);font-size:1.8rem;font-weight:900;color:var(--white);line-height:1}
+    .hero-badge .lbl{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);line-height:1.3}
+    /* ─── VALUES STRIP ───────────────────── */
+    .values{background:var(--black);padding:2.5rem 0}
+    .values-inner{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid rgba(255,255,255,.06)}
+    .value-item{padding:2rem 2.5rem;border-right:1px solid rgba(255,255,255,.06);display:flex;gap:1.25rem;align-items:flex-start}
+    .value-icon{width:36px;height:36px;border:1px solid var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .value-icon svg{color:var(--red)}
+    .value-item h4{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.4rem}
+    .value-item p{font-size:.8rem;color:rgba(255,255,255,.45);line-height:1.6}
+    /* ─── FLEET PREVIEW ──────────────────── */
+    .fleet-preview{padding:8rem 0 6rem}
+    .preview-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4rem}
+    .preview-header h2{font-family:var(--font-d);font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+    .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:3rem}
+    .preview-card{background:var(--white);border:1px solid var(--gray-200);overflow:hidden;transition:box-shadow .4s var(--ease),border-color .4s;cursor:none}
+    .preview-card:hover{box-shadow:0 20px 60px rgba(0,0,0,.12);border-color:var(--gray-400)}
+    .preview-img-wrap{position:relative;aspect-ratio:16/10;overflow:hidden}
+    .preview-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+    .preview-card:hover .preview-img-wrap img{transform:scale(1.04)}
+    .preview-badge{position:absolute;top:12px;left:12px;padding:.25rem .65rem;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);color:var(--white);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+    .preview-body{padding:1.25rem 1.35rem 1.5rem}
+    .preview-body h3{font-family:var(--font-d);font-size:1.1rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.5rem}
+    .preview-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
+    .preview-spec{font-size:.75rem;color:var(--gray-600)}
+    .preview-price{font-family:var(--font-d);font-size:1.3rem;font-weight:700}
+    .preview-price sub{font-size:.65rem;font-weight:400;color:var(--gray-400);vertical-align:baseline}
+    /* ─── SPLIT SECTION ──────────────────── */
+    .split{padding:0 0 8rem}
+    .split-inner{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .split-img{position:relative;overflow:hidden;min-height:560px}
+    .split-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .split-img::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--white) 100%)}
+    .split-content{padding:5rem 4rem;display:flex;flex-direction:column;justify-content:center;background:var(--gray-50)}
+    .split-content h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:1.5rem}
+    .split-content p{font-size:.95rem;color:var(--gray-600);line-height:1.8;margin-bottom:1.25rem}
+    .split-content p:last-of-type{margin-bottom:2rem}
+    /* ─── TESTIMONIALS ───────────────────── */
+    .testimonials{padding:7rem 0;background:var(--black)}
+    .testimonials .section-label{color:var(--red)}
+    .testimonials h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;color:var(--white);letter-spacing:-.02em;margin-bottom:4rem}
+    .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+    .testi-card{padding:2rem;border:1px solid rgba(255,255,255,.08);position:relative}
+    .testi-card::before{content:'\201C';position:absolute;top:.5rem;left:1.5rem;font-family:var(--font-d);font-size:5rem;color:var(--red);opacity:.3;line-height:1}
+    .testi-stars{display:flex;gap:.2rem;margin-bottom:1rem}
+    .testi-stars span{color:var(--red);font-size:.85rem}
+    .testi-text{font-size:.9rem;color:rgba(255,255,255,.65);line-height:1.8;margin-bottom:1.5rem;font-style:italic}
+    .testi-author{display:flex;align-items:center;gap:.75rem}
+    .testi-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--white);flex-shrink:0}
+    .testi-name{font-size:.85rem;font-weight:600;color:var(--white)}
+    .testi-loc{font-size:.75rem;color:rgba(255,255,255,.35)}
+    /* ─── CTA BANNER ─────────────────────── */
+    .cta-banner{padding:6rem 0;background:var(--red);position:relative;overflow:hidden}
+    .cta-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.15) 0%,transparent 60%)}
+    .cta-inner{position:relative;text-align:center}
+    .cta-banner .section-label{color:rgba(255,255,255,.6)}
+    .cta-banner h2{font-family:var(--font-d);font-size:clamp(2rem,4vw,3.5rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:1;margin-bottom:1.5rem}
+    .cta-banner p{font-size:1rem;color:rgba(255,255,255,.75);margin-bottom:2.5rem;max-width:50ch;margin-left:auto;margin-right:auto;line-height:1.7}
+    /* ─── ANIM INIT ──────────────────────── */
+    .hero-content{opacity:0}
+    .preview-card,.testi-card,.value-item{opacity:0}
+    /* ─── RESPONSIVE ─────────────────────── */
+    @media(max-width:1024px){.preview-grid{grid-template-columns:1fr 1fr}.split-inner{grid-template-columns:1fr}.split-img{min-height:360px}.split-img::after{display:none}.values-inner{grid-template-columns:1fr}.testi-grid{grid-template-columns:1fr}}
+    @media(max-width:640px){.preview-grid{grid-template-columns:1fr}.preview-header{flex-direction:column;align-items:flex-start;gap:1.5rem}.hero-title{font-size:clamp(3rem,13vw,5rem)}}
   </style>
 </head>
 <body>
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-logo"><span>A</span>pex Rentals</div>
+    <div class="loader-tagline">Namibia's Premier Car Hire</div>
+    <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
 
-  <!-- Custom Cursor -->
+  <!-- Page Transition Curtain -->
+  <div id="page-transition"></div>
+
+  <!-- Cursors -->
   <div id="cursor-dot"></div>
   <div id="cursor-outline"></div>
 
   <!-- Navbar -->
   <nav class="navbar" id="navbar">
-    <a href="#" class="nav-logo"><span>A</span>pex Rentals</a>
+    <a href="index.html" class="nav-logo"><span>A</span>pex Rentals</a>
     <ul class="nav-links">
-      <li><a href="#fleet">Fleet</a></li>
-      <li><a href="#booking">Book</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#footer">Contact</a></li>
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="fleet.html">Fleet</a></li>
+      <li><a href="booking.html">Book</a></li>
+      <li><a href="about.html">About</a></li>
     </ul>
     <div class="nav-right">
-      <select class="currency-selector" id="currency-nav" aria-label="Select currency"></select>
-      <a href="#booking" class="nav-cta">Book Now</a>
+      <select class="currency-select" id="currency-nav"></select>
+      <a href="booking.html" class="nav-cta">Book Now</a>
     </div>
-    <button class="nav-hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
+    <button class="nav-hamburger"><span></span><span></span><span></span></button>
   </nav>
 
   <!-- Hero -->
-  <div class="hero-scroll-zone" id="hero-scroll-zone">
+  <div class="hero-zone" id="hero-zone">
     <div class="hero-sticky">
       <video id="hero-video" muted playsinline webkit-playsinline preload="auto">
         <source src="Hero.mp4" type="video/mp4">
@@ -892,422 +135,111 @@
       <div class="hero-content">
         <span class="hero-eyebrow">Namibia's Premier Car Hire</span>
         <h1 class="hero-title">Drive.<em>Elevated.</em></h1>
-        <p class="hero-subtitle">From the red dunes of Sossusvlei to the streets of Windhoek — we put the finest vehicles at your command.</p>
-        <a href="#fleet" class="btn-primary">
-          Explore the Fleet
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-      </div>
-      <div class="hero-scroll-hint">Scroll to explore</div>
-      <div class="hero-badge">
-        <div class="hero-badge-inner">
-          <span class="num">8+</span>
-          <span class="label">Years<br>Excellence</span>
+        <p class="hero-sub">From the red dunes of Sossusvlei to the streets of Windhoek — we put the finest vehicles at your command.</p>
+        <div class="hero-actions">
+          <a href="fleet.html" class="btn-primary">Explore the Fleet <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a href="booking.html" class="btn-ghost">Book Now</a>
         </div>
       </div>
+      <div class="hero-scroll-hint">Scroll to explore</div>
+      <div class="hero-badge"><div style="text-align:center"><div class="num">8+</div><div class="lbl">Years<br>Excellence</div></div></div>
     </div>
   </div>
 
-  <!-- Fleet -->
-  <section id="fleet" class="fleet">
+  <!-- Values Strip -->
+  <section class="values">
     <div class="container">
-      <div class="fleet-header">
-        <div class="fleet-header-text">
+      <div class="values-inner">
+        <div class="value-item">
+          <div class="value-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div>
+          <div><h4>Curated Fleet</h4><p>Every vehicle is under 3 years old, meticulously maintained, and fully insured.</p></div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+          <div><h4>Delivered to You</h4><p>Airport, hotel, or doorstep — we bring the car to wherever you are in Namibia.</p></div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><h4>Fully Covered</h4><p>Comprehensive insurance, 24/7 roadside assistance, and unlimited kilometres included.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fleet Preview -->
+  <section class="fleet-preview">
+    <div class="container">
+      <div class="preview-header">
+        <div>
           <span class="section-label">Our Fleet</span>
-          <h2>Engineered for the Extraordinary</h2>
-          <p>Every vehicle in our collection is meticulously prepared, fully insured, and delivered to your door. Choose your machine — we handle the rest.</p>
+          <h2>Handpicked for<br>Namibia's Roads</h2>
         </div>
-        <div class="fleet-header-img-wrap">
-          <img src="Carselctor.png" alt="Apex Rentals Fleet" class="fleet-header-img">
-        </div>
+        <a href="fleet.html" class="btn-outline">View Full Fleet <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-
-      <div class="fleet-filters">
-        <button class="filter-tab active" data-filter="all">All Vehicles</button>
-        <button class="filter-tab" data-filter="suv">SUVs</button>
-        <button class="filter-tab" data-filter="sports">Sports</button>
-        <button class="filter-tab" data-filter="hatch">Hatchbacks</button>
-        <button class="filter-tab" data-filter="4x4">4x4s</button>
-      </div>
-
-      <div class="fleet-grid" id="fleet-grid">
-
-        <!-- Range Rover Sport -->
-        <div class="car-card" data-category="suv">
-          <div class="card-slideshow">
-            <span class="card-category-badge">SUV</span>
-            <img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&q=80" alt="Range Rover Sport" class="active">
-            <img src="https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=800&q=80" alt="Range Rover Sport">
-            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Range Rover Sport interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Range Rover Sport</h3>
-            <div class="specs-chips">
-              <span class="chip">V8 Supercharged</span>
-              <span class="chip">530hp</span>
-              <span class="chip">8-Speed Auto</span>
-              <span class="chip">AWD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="4500">N$4,500</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="rrs">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mercedes G63 AMG -->
-        <div class="car-card" data-category="suv">
-          <div class="card-slideshow">
-            <span class="card-category-badge">SUV</span>
-            <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80" alt="Mercedes G63 AMG" class="active">
-            <img src="https://images.unsplash.com/photo-1617531653332-bd46c16f7d5f?w=800&q=80" alt="Mercedes G63 AMG">
-            <img src="https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=800&q=80" alt="Mercedes G63 AMG">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Mercedes-Benz G 63 AMG</h3>
-            <div class="specs-chips">
-              <span class="chip">AMG 4.0L Biturbo</span>
-              <span class="chip">585hp</span>
-              <span class="chip">AMG Speedshift</span>
-              <span class="chip">4MATIC</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="5800">N$5,800</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="g63">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Porsche 911 -->
-        <div class="car-card" data-category="sports">
-          <div class="card-slideshow">
-            <span class="card-category-badge">Sports</span>
-            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80" alt="Porsche 911" class="active">
-            <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=800&q=80" alt="Porsche 911">
-            <img src="https://images.unsplash.com/photo-1611016186353-9af58c69a533?w=800&q=80" alt="Porsche 911">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Porsche 911 Carrera S</h3>
-            <div class="specs-chips">
-              <span class="chip">3.0T Flat-Six</span>
-              <span class="chip">450hp</span>
-              <span class="chip">8-Speed PDK</span>
-              <span class="chip">RWD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="6200">N$6,200</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="911">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- BMW M4 -->
-        <div class="car-card" data-category="sports">
-          <div class="card-slideshow">
-            <span class="card-category-badge">Sports</span>
-            <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80" alt="BMW M4" class="active">
-            <img src="https://images.unsplash.com/photo-1617814076229-1b6d66d62fa3?w=800&q=80" alt="BMW M4">
-            <img src="https://images.unsplash.com/photo-1580414057403-c5f451f30e1c?w=800&q=80" alt="BMW M4 interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">BMW M4 Competition</h3>
-            <div class="specs-chips">
-              <span class="chip">3.0T Inline-6</span>
-              <span class="chip">503hp</span>
-              <span class="chip">8-Speed M DCT</span>
-              <span class="chip">RWD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="4800">N$4,800</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="m4">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- VW Golf GTI -->
-        <div class="car-card" data-category="hatch">
-          <div class="card-slideshow">
-            <span class="card-category-badge">Hatchback</span>
-            <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&q=80" alt="VW Golf GTI" class="active">
-            <img src="https://images.unsplash.com/photo-1616422285623-13ff0162193c?w=800&q=80" alt="VW Golf GTI">
-            <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80" alt="VW Golf GTI interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Volkswagen Golf GTI</h3>
-            <div class="specs-chips">
-              <span class="chip">2.0 TSI</span>
-              <span class="chip">245hp</span>
-              <span class="chip">7-Speed DSG</span>
-              <span class="chip">FWD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="1800">N$1,800</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="gti">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MINI Cooper S JCW -->
-        <div class="car-card" data-category="hatch">
-          <div class="card-slideshow">
-            <span class="card-category-badge">Hatchback</span>
-            <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80" alt="MINI Cooper S JCW" class="active">
-            <img src="https://images.unsplash.com/photo-1548892822-b450f2840e4c?w=800&q=80" alt="MINI Cooper S JCW">
-            <img src="https://images.unsplash.com/photo-1582407947304-fd86f28f8d9e?w=800&q=80" alt="MINI Cooper S JCW interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">MINI Cooper S JCW</h3>
-            <div class="specs-chips">
-              <span class="chip">2.0 TwinPower</span>
-              <span class="chip">231hp</span>
-              <span class="chip">8-Speed Auto</span>
-              <span class="chip">FWD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="2100">N$2,100</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="mini">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Toyota Land Cruiser 300 -->
-        <div class="car-card" data-category="4x4">
-          <div class="card-slideshow">
-            <span class="card-category-badge">4x4</span>
-            <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&q=80" alt="Toyota Land Cruiser 300" class="active">
-            <img src="https://images.unsplash.com/photo-1617654112368-307921291f42?w=800&q=80" alt="Toyota Land Cruiser 300">
-            <img src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=800&q=80" alt="Toyota Land Cruiser 300 interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Toyota Land Cruiser 300</h3>
-            <div class="specs-chips">
-              <span class="chip">3.3L Twin-Turbo V6</span>
-              <span class="chip">305hp</span>
-              <span class="chip">10-Speed Auto</span>
-              <span class="chip">4WD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="3900">N$3,900</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="lc">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ford Ranger Raptor -->
-        <div class="car-card" data-category="4x4">
-          <div class="card-slideshow">
-            <span class="card-category-badge">4x4</span>
-            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Ford Ranger Raptor" class="active">
-            <img src="https://images.unsplash.com/photo-1612827399248-e91e64c4c218?w=800&q=80" alt="Ford Ranger Raptor">
-            <img src="https://images.unsplash.com/photo-1519245160430-06e4f8ed4a0e?w=800&q=80" alt="Ford Ranger Raptor interior">
-            <div class="slide-dots">
-              <span class="slide-dot active"></span>
-              <span class="slide-dot"></span>
-              <span class="slide-dot"></span>
-            </div>
-          </div>
-          <div class="card-body">
-            <h3 class="car-name">Ford Ranger Raptor</h3>
-            <div class="specs-chips">
-              <span class="chip">3.0L EcoBoost V6</span>
-              <span class="chip">292hp</span>
-              <span class="chip">10-Speed Auto</span>
-              <span class="chip">4WD</span>
-            </div>
-            <div class="card-footer">
-              <div class="card-price">
-                <span class="price-amount" data-nad-price="3200">N$3,200</span>
-                <span class="price-meta">/ day · incl. VAT</span>
-              </div>
-              <button class="btn-book-car" data-car-id="rap">Book Now</button>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /fleet-grid -->
-    </div>
-  </section>
-
-  <!-- Booking -->
-  <section id="booking" class="booking">
-    <div class="container">
-      <div class="booking-header">
-        <span class="section-label">Reserve Your Drive</span>
-        <h2>Three Steps to the Road</h2>
-        <p>Fast. Transparent. No hidden fees.</p>
-      </div>
-      <div class="booking-steps">
-
-        <!-- Step 1: Dates -->
-        <div class="step">
-          <div class="step-number">1</div>
-          <h3>Pick Your Dates</h3>
-          <p>Choose your pickup and return dates to see live pricing.</p>
-          <div class="date-row">
-            <div class="form-group">
-              <label for="pickup-date">Pickup Date</label>
-              <input type="date" id="pickup-date" name="pickup_date">
-            </div>
-            <div class="form-group">
-              <label for="return-date">Return Date</label>
-              <input type="date" id="return-date" name="return_date">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="pickup-location">Pickup Location</label>
-            <select id="pickup-location" name="pickup_location">
-              <option value="">— Select location —</option>
-              <option value="windhoek-cbd">Windhoek CBD</option>
-              <option value="hosea-airport">Hosea Kutako International Airport</option>
-              <option value="swakopmund">Swakopmund</option>
-              <option value="walvis-bay">Walvis Bay</option>
-              <option value="oshakati">Oshakati</option>
-              <option value="hotel-delivery">Hotel Delivery (Windhoek)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Step 2: Car + Price -->
-        <div class="step">
-          <div class="step-number">2</div>
-          <h3>Select Your Vehicle</h3>
-          <p>All prices are inclusive of VAT, basic insurance, and unlimited km within Namibia.</p>
-          <div class="form-group">
-            <label for="car-select">Choose Vehicle</label>
-            <select id="car-select" name="vehicle"></select>
-          </div>
-          <div class="price-summary" id="price-summary"></div>
-        </div>
-
-        <!-- Step 3: Contact -->
-        <div class="step">
-          <div class="step-number">3</div>
-          <h3>Your Details</h3>
-          <p>We'll confirm availability and send your booking summary.</p>
-          <form id="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-            <input type="hidden" name="_subject" value="New Apex Rentals Booking Request">
-            <input type="hidden" name="vehicle" id="form-vehicle">
-            <input type="hidden" name="pickup_date" id="form-pickup">
-            <input type="hidden" name="return_date" id="form-return">
-            <input type="hidden" name="pickup_location" id="form-location">
-            <div class="form-group">
-              <label for="name">Full Name</label>
-              <input type="text" id="name" name="name" placeholder="John Doe" required>
-            </div>
-            <div class="date-row">
-              <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="you@example.com" required>
-              </div>
-              <div class="form-group">
-                <label for="phone">Phone / WhatsApp</label>
-                <input type="tel" id="phone" name="phone" placeholder="+264 81...">
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="special-requests">Special Requests</label>
-              <textarea id="special-requests" name="special_requests" placeholder="Child seat, GPS, early morning pickup..."></textarea>
-            </div>
-            <button type="submit" class="btn-submit" id="submit-btn">Confirm Reservation</button>
-          </form>
-        </div>
-
+      <div class="preview-grid" id="preview-grid"></div>
+      <div style="text-align:center">
+        <a href="fleet.html" class="btn-primary">Explore All 8 Vehicles <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
     </div>
   </section>
 
-  <!-- About -->
-  <section id="about" class="about">
+  <!-- Split Section -->
+  <section class="split">
+    <div class="split-inner">
+      <div class="split-img">
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=85" alt="Apex Rentals fleet">
+      </div>
+      <div class="split-content">
+        <span class="section-label">The Apex Experience</span>
+        <h2>Namibia Demands More Than Just a Car</h2>
+        <p>Whether you're navigating Etosha's game drives at dawn, crossing the Namib Desert at sunset, or arriving at a business meeting in Windhoek — the vehicle you choose says everything.</p>
+        <p>Apex Rentals exists for those who refuse to compromise. Every car in our collection is prepared to a standard that transforms a hire car into an experience.</p>
+        <a href="about.html" class="btn-outline">Our Story <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
     <div class="container">
-      <div class="about-inner">
-        <div class="about-left">
-          <span class="section-label">Our Story</span>
-          <h2 id="about-heading">Born in Namibia. Built for the Road.</h2>
-          <p>Apex Rentals was founded with a singular obsession: to make premium car hire accessible across Namibia without compromise. From our first vehicle in Windhoek to a fleet spanning the country, we've never wavered from that mission.</p>
-          <p>Every car in our collection is under three years old, meticulously maintained by certified technicians, and prepared for Namibia's diverse terrain — from coastal highways to remote desert tracks.</p>
-          <p>Our team of local experts is available around the clock to ensure your journey is effortless, wherever the road leads.</p>
-          <a href="#booking" class="btn-primary">
-            Start Your Journey
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
+      <span class="section-label">Client Reviews</span>
+      <h2>What Our Clients Say</h2>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <p class="testi-text">"We hired the Land Cruiser 300 for an 18-day Namibia self-drive. It handled everything — Etosha tracks, Sossusvlei sand, Skeleton Coast gravel. Apex's preparation was flawless."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">JM</div>
+            <div><div class="testi-name">James & Maria Hoffman</div><div class="testi-loc">Cape Town, South Africa</div></div>
+          </div>
         </div>
-        <div class="about-right">
-          <div class="stats-grid">
-            <div class="stat-item">
-              <span class="stat-number" data-target="8" data-suffix="+">0+</span>
-              <span class="stat-label">Years in Namibia</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number" data-target="47" data-suffix="+">0+</span>
-              <span class="stat-label">Premium Vehicles</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number" data-target="2400" data-suffix="+">0+</span>
-              <span class="stat-label">Happy Clients</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number" data-target="6" data-suffix="">0</span>
-              <span class="stat-label">Cities Covered</span>
-            </div>
+        <div class="testi-card">
+          <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <p class="testi-text">"The G63 was delivered to Hosea Kutako airport, gleaming. Business trip turned into the most memorable drive of my life on the B1. Apex Rentals is on another level."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">DK</div>
+            <div><div class="testi-name">David Kimani</div><div class="testi-loc">Nairobi, Kenya</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          <p class="testi-text">"Hired the 911 Carrera S for our honeymoon drive along the coast. The team was incredible — they even arranged champagne in the boot. Unforgettable in every way."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">SL</div>
+            <div><div class="testi-name">Sophie & Luca Reinhardt</div><div class="testi-loc">Berlin, Germany</div></div>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="container cta-inner">
+      <span class="section-label">Start Today</span>
+      <h2>Your Next Drive Awaits</h2>
+      <p>Choose your vehicle, pick your dates, and we'll handle the rest. Transparent pricing, no hidden fees, no compromises.</p>
+      <a href="booking.html" class="btn-ghost">Reserve Your Vehicle <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
   </section>
 
@@ -1315,563 +247,166 @@
   <footer id="footer">
     <div class="container">
       <div class="footer-top">
-        <div class="footer-brand">
+        <div>
           <div class="footer-logo"><span>A</span>pex Rentals</div>
-          <p class="footer-tagline">Namibia's most trusted premium car hire service. Drive. Elevated.</p>
+          <p class="footer-tagline">Namibia's most trusted premium car hire. Drive. Elevated.</p>
           <div class="social-icons">
-            <!-- WhatsApp -->
-            <a href="https://wa.me/264810000000" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            </a>
-            <!-- Instagram -->
-            <a href="#" class="social-icon" aria-label="Instagram">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-            </a>
-            <!-- Facebook -->
-            <a href="#" class="social-icon" aria-label="Facebook">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-            </a>
-            <!-- X / Twitter -->
-            <a href="#" class="social-icon" aria-label="X (Twitter)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </a>
+            <a href="https://wa.me/264810000000" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+            <a href="#" class="social-icon" aria-label="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+            <a href="#" class="social-icon" aria-label="Facebook"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a href="#" class="social-icon" aria-label="X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
           </div>
         </div>
-
-        <div class="footer-col">
-          <h4>Vehicles</h4>
-          <ul>
-            <li><a href="#fleet">SUVs</a></li>
-            <li><a href="#fleet">Sports Cars</a></li>
-            <li><a href="#fleet">Hatchbacks</a></li>
-            <li><a href="#fleet">4x4 / Off-Road</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Company</h4>
-          <ul>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#booking">Book a Car</a></li>
-            <li><a href="#">Terms & Conditions</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Locations</h4>
-          <ul>
-            <li><a href="#">Windhoek</a></li>
-            <li><a href="#">Swakopmund</a></li>
-            <li><a href="#">Walvis Bay</a></li>
-            <li><a href="#">Oshakati</a></li>
-            <li><a href="#">Airport Pickup</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col footer-contact">
-          <h4>Contact</h4>
-          <p>
-            <strong>Apex Rentals (Pty) Ltd</strong><br>
-            123 Independence Avenue<br>
-            Windhoek West, Namibia<br><br>
-            <strong>Tel:</strong> +264 61 000 0000<br>
-            <strong>Email:</strong> info@apexrentals.na
-          </p>
-          <a href="https://wa.me/264810000000" class="whatsapp-link" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            WhatsApp Us
-          </a>
-        </div>
+        <div class="footer-col"><h4>Fleet</h4><ul><li><a href="fleet.html">Luxury SUVs</a></li><li><a href="fleet.html">Sports Cars</a></li><li><a href="fleet.html">Hatchbacks</a></li><li><a href="fleet.html">4x4 / Off-Road</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="booking.html">Book a Car</a></li><li><a href="#">Terms & Conditions</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+        <div class="footer-col"><h4>Locations</h4><ul><li><a href="#">Windhoek</a></li><li><a href="#">Swakopmund</a></li><li><a href="#">Walvis Bay</a></li><li><a href="#">Airport Pickup</a></li><li><a href="#">Oshakati</a></li></ul></div>
+        <div class="footer-col footer-contact"><h4>Contact</h4><p><strong>Apex Rentals (Pty) Ltd</strong><br>123 Independence Avenue<br>Windhoek West, Namibia<br><br><strong>Tel:</strong> +264 61 000 0000<br><strong>Email:</strong> info@apexrentals.na</p><a href="https://wa.me/264810000000" class="whatsapp-link" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp Us</a></div>
       </div>
-
-      <div class="footer-currency-row">
-        <label for="currency-footer">Display Currency</label>
-        <select class="currency-selector" id="currency-footer" aria-label="Select currency"></select>
-      </div>
-
-      <div class="footer-bottom">
-        <p>© 2026 Apex Rentals (Pty) Ltd. All rights reserved.</p>
-        <p>Prices are indicative. <a href="#">Terms apply.</a></p>
-      </div>
+      <div class="footer-currency-row"><label>Display Currency</label><select class="currency-select" id="currency-footer"></select></div>
+      <div class="footer-bottom"><p>© 2026 Apex Rentals (Pty) Ltd. All rights reserved.</p><p><a href="#">Terms apply.</a> · Prices are indicative.</p></div>
     </div>
   </footer>
 
-  <!-- ─── JAVASCRIPT ───────────────────────────────────────────────── -->
   <script>
-  document.addEventListener('DOMContentLoaded', () => {
-
-    // ── FLEET DATA ──────────────────────────────────────────────────
-    const FLEET = [
-      { id: 'rrs',  name: 'Range Rover Sport',        category: 'suv',    nadPrice: 4500 },
-      { id: 'g63',  name: 'Mercedes-Benz G 63 AMG',   category: 'suv',    nadPrice: 5800 },
-      { id: '911',  name: 'Porsche 911 Carrera S',     category: 'sports', nadPrice: 6200 },
-      { id: 'm4',   name: 'BMW M4 Competition',        category: 'sports', nadPrice: 4800 },
-      { id: 'gti',  name: 'Volkswagen Golf GTI',       category: 'hatch',  nadPrice: 1800 },
-      { id: 'mini', name: 'MINI Cooper S JCW',         category: 'hatch',  nadPrice: 2100 },
-      { id: 'lc',   name: 'Toyota Land Cruiser 300',   category: '4x4',    nadPrice: 3900 },
-      { id: 'rap',  name: 'Ford Ranger Raptor',        category: '4x4',    nadPrice: 3200 },
-    ];
-
-    // ── CURRENCY CONFIG ─────────────────────────────────────────────
-    const CURRENCIES = {
-      NAD: { symbol: 'N$',  label: 'NAD',  rate: 1.000,  flag: '🇳🇦' },
-      USD: { symbol: '$',   label: 'USD',  rate: 0.054,  flag: '🇺🇸' },
-      EUR: { symbol: '€',   label: 'EUR',  rate: 0.050,  flag: '🇪🇺' },
-      GBP: { symbol: '£',   label: 'GBP',  rate: 0.043,  flag: '🇬🇧' },
-      AED: { symbol: 'د.إ', label: 'AED',  rate: 0.200,  flag: '🇦🇪' },
-      ZAR: { symbol: 'R',   label: 'ZAR',  rate: 1.000,  flag: '🇿🇦' },
-    };
-    let activeCurrency = 'NAD';
-
-    function formatPrice(nadAmount) {
-      const cfg = CURRENCIES[activeCurrency];
-      const converted = nadAmount * cfg.rate;
-      const num = converted >= 100 ? Math.round(converted).toLocaleString() : converted.toFixed(2);
-      return `${cfg.symbol}${num}`;
-    }
-
-    function updateAllPrices() {
-      const cfg = CURRENCIES[activeCurrency];
-      document.querySelectorAll('[data-nad-price]').forEach(el => {
-        const nad = parseFloat(el.dataset.nadPrice);
-        el.textContent = formatPrice(nad);
+  // ── SHARED UTILITIES ─────────────────────────────────────────────
+  function buildCurrencySelects() {
+    document.querySelectorAll('.currency-select').forEach(sel => {
+      Object.entries(CURRENCIES).forEach(([code,c]) => {
+        const o = document.createElement('option');
+        o.value = code; o.textContent = `${c.flag} ${code}`;
+        sel.appendChild(o);
       });
-      document.querySelectorAll('.price-meta').forEach(el => {
-        if (el.textContent.includes('/')) {
-          el.textContent = `/ day · incl. VAT`;
-        }
-      });
-      populateCarSelect();
-      calculateBookingTotal();
-    }
-
-    // ── LENIS ───────────────────────────────────────────────────────
-    gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      smoothWheel: true,
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(time => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-
-    // Anchor links via Lenis
-    document.querySelectorAll('a[href^="#"]').forEach(link => {
-      link.addEventListener('click', e => {
-        const href = link.getAttribute('href');
-        if (href === '#') return;
-        e.preventDefault();
-        lenis.scrollTo(href, { duration: 1.2, offset: -80 });
-      });
-    });
-
-    // ── NAVBAR ──────────────────────────────────────────────────────
-    const navbar = document.getElementById('navbar');
-    ScrollTrigger.create({
-      start: 'top -60px',
-      onEnter: () => navbar.classList.add('scrolled'),
-      onLeaveBack: () => navbar.classList.remove('scrolled'),
-    });
-
-    // ── CUSTOM CURSOR ───────────────────────────────────────────────
-    const dot = document.getElementById('cursor-dot');
-    const outline = document.getElementById('cursor-outline');
-
-    if (!('ontouchstart' in window)) {
-      let mx = 0, my = 0, ox = 0, oy = 0;
-
-      window.addEventListener('mousemove', e => {
-        mx = e.clientX; my = e.clientY;
-        gsap.set(dot, { x: mx, y: my });
-      });
-
-      gsap.ticker.add(() => {
-        ox += (mx - ox) * 0.12;
-        oy += (my - oy) * 0.12;
-        gsap.set(outline, { x: ox, y: oy });
-      });
-
-      document.querySelectorAll('a, button, .filter-tab, select').forEach(el => {
-        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-      });
-
-      document.querySelectorAll('.card-slideshow').forEach(el => {
-        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-view'));
-        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-view'));
-      });
-
-      document.addEventListener('mouseleave', () => gsap.to([dot, outline], { opacity: 0, duration: 0.3 }));
-      document.addEventListener('mouseenter', () => gsap.to([dot, outline], { opacity: 1, duration: 0.3 }));
-    }
-
-    // ── CURRENCY SELECTORS ──────────────────────────────────────────
-    function buildCurrencyOptions(sel) {
-      Object.entries(CURRENCIES).forEach(([code, cfg]) => {
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = `${cfg.flag} ${code}`;
-        sel.appendChild(opt);
-      });
-    }
-
-    const navSel = document.getElementById('currency-nav');
-    const footSel = document.getElementById('currency-footer');
-    buildCurrencyOptions(navSel);
-    buildCurrencyOptions(footSel);
-
-    [navSel, footSel].forEach(sel => {
       sel.addEventListener('change', e => {
         activeCurrency = e.target.value;
-        navSel.value = activeCurrency;
-        footSel.value = activeCurrency;
-        updateAllPrices();
+        document.querySelectorAll('.currency-select').forEach(s => s.value = activeCurrency);
+        updatePrices();
       });
     });
+  }
+  function updatePrices() {
+    document.querySelectorAll('[data-nad]').forEach(el => {
+      el.textContent = formatPrice(+el.dataset.nad);
+    });
+  }
 
-    // ── FLEET FILTER ────────────────────────────────────────────────
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const filter = tab.dataset.filter;
-
-        document.querySelectorAll('.car-card').forEach((card, i) => {
-          const match = filter === 'all' || card.dataset.category === filter;
-          if (match) {
-            card.classList.remove('card--hidden');
-            gsap.fromTo(card, { opacity: 0, y: 30 }, {
-              opacity: 1, y: 0, duration: 0.45,
-              ease: 'power2.out', delay: i * 0.04,
-              clearProps: 'transform',
-            });
-          } else {
-            gsap.to(card, {
-              opacity: 0, scale: 0.96, duration: 0.25,
-              ease: 'power2.in',
-              onComplete: () => card.classList.add('card--hidden'),
-            });
-          }
+  // ── LOADER ───────────────────────────────────────────────────────
+  (function() {
+    const bar = document.getElementById('loader-bar');
+    const pct = document.getElementById('loader-pct');
+    let p = 0;
+    const iv = setInterval(() => {
+      p += Math.random() * 18;
+      if (p > 88) p = 88;
+      bar.style.width = p + '%';
+      pct.textContent = Math.floor(p) + '%';
+    }, 120);
+    function done() {
+      clearInterval(iv);
+      bar.style.width = '100%'; pct.textContent = '100%';
+      setTimeout(() => {
+        gsap.to('#loader', { yPercent: -100, duration: .85, ease: 'power3.inOut',
+          onComplete: () => { document.getElementById('loader').style.display = 'none'; }
         });
-        setTimeout(() => ScrollTrigger.refresh(), 400);
+      }, 280);
+    }
+    document.readyState === 'complete' ? done() : window.addEventListener('load', done);
+  })();
+
+  // ── PAGE TRANSITION ──────────────────────────────────────────────
+  gsap.set('#page-transition', { scaleY: 1, transformOrigin: 'top' });
+  gsap.to('#page-transition', { scaleY: 0, duration: .5, ease: 'power3.out', delay: .1 });
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || href.startsWith('tel')) return;
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      gsap.to('#page-transition', { scaleY: 1, transformOrigin: 'bottom', duration: .4, ease: 'power2.in',
+        onComplete: () => window.location.href = href
       });
     });
+  });
 
-    // hidden class
-    const hiddenStyle = document.createElement('style');
-    hiddenStyle.textContent = '.car-card.card--hidden { display: none; }';
-    document.head.appendChild(hiddenStyle);
+  // ── INIT ─────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    gsap.registerPlugin(ScrollTrigger);
+    buildCurrencySelects();
 
-    // ── SLIDESHOWS ──────────────────────────────────────────────────
-    document.querySelectorAll('.car-card').forEach(card => {
-      const imgs = card.querySelectorAll('.card-slideshow img');
-      const dots = card.querySelectorAll('.slide-dot');
-      let cur = 0, timer = null;
+    // Lenis
+    const lenis = new Lenis({ duration: 1.4, easing: t => Math.min(1, 1.001 - Math.pow(2, -10*t)) });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
 
-      function goTo(n) {
-        imgs[cur].classList.remove('active');
-        dots[cur].classList.remove('active');
-        cur = n;
-        imgs[cur].classList.add('active');
-        dots[cur].classList.add('active');
-      }
+    // Navbar
+    const nb = document.getElementById('navbar');
+    ScrollTrigger.create({ start: 'top -60px', onEnter: () => nb.classList.add('scrolled'), onLeaveBack: () => nb.classList.remove('scrolled') });
 
-      dots.forEach((dot, i) => dot.addEventListener('click', e => {
-        e.stopPropagation();
-        clearInterval(timer);
-        goTo(i);
-      }));
-
-      card.addEventListener('mouseenter', () => {
-        timer = setInterval(() => goTo((cur + 1) % imgs.length), 2800);
+    // Cursor
+    if (!('ontouchstart' in window)) {
+      const dot = document.getElementById('cursor-dot'), ol = document.getElementById('cursor-outline');
+      let mx=0,my=0,ox=0,oy=0;
+      window.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; gsap.set(dot,{x:mx,y:my}); });
+      gsap.ticker.add(() => { ox+=(mx-ox)*.12; oy+=(my-oy)*.12; gsap.set(ol,{x:ox,y:oy}); });
+      document.querySelectorAll('a,button,select,.preview-card').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('c-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('c-hover'));
       });
-      card.addEventListener('mouseleave', () => {
-        clearInterval(timer);
-        goTo(0);
-      });
+    }
+
+    // Build Preview Grid (3 featured: rrs, 911, lc)
+    const featured = ['rrs','911','lc'];
+    const grid = document.getElementById('preview-grid');
+    featured.forEach(id => {
+      const car = CARS.find(c => c.id === id);
+      grid.innerHTML += `
+        <a href="fleet.html" class="preview-card">
+          <div class="preview-img-wrap">
+            <img src="${car.images[0]}" alt="${car.make} ${car.model}" loading="lazy">
+            <span class="preview-badge">${car.categoryLabel}</span>
+          </div>
+          <div class="preview-body">
+            <h3>${car.make} ${car.model}</h3>
+            <div class="preview-meta">
+              <span class="preview-spec">${car.perf.power}${car.perf.powerUnit} · 0–100 in ${car.perf.accel}s</span>
+              <span class="preview-price"><span data-nad="${car.nadPrice}">N$${car.nadPrice.toLocaleString()}</span><sub>/day</sub></span>
+            </div>
+            <button class="btn-primary" style="width:100%;justify-content:center">View Vehicle</button>
+          </div>
+        </a>`;
     });
 
-    // ── 3D TILT ─────────────────────────────────────────────────────
-    document.querySelectorAll('.car-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        gsap.to(card, {
-          rotateY: dx * 12,
-          rotateX: -dy * 12,
-          transformPerspective: 1000,
-          duration: 0.4,
-          ease: 'power2.out',
-        });
-      });
-      card.addEventListener('mouseleave', () => {
-        gsap.to(card, {
-          rotateX: 0, rotateY: 0,
-          duration: 0.7,
-          ease: 'elastic.out(1, 0.5)',
-        });
-      });
-    });
-
-    // ── HERO VIDEO SCRUB ────────────────────────────────────────────
-    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    // Hero video scrub (desktop)
     const video = document.getElementById('hero-video');
-
-    if (isMobile) {
-      video.style.display = 'none';
-      const poster = document.createElement('img');
-      poster.src = 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1920&q=80';
-      poster.alt = 'Apex Rentals';
-      poster.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
-      video.parentElement.insertBefore(poster, video);
-    } else {
+    if (!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
       video.addEventListener('loadedmetadata', () => {
-        ScrollTrigger.create({
-          trigger: '#hero-scroll-zone',
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.5,
-          onUpdate: self => {
-            video.currentTime = self.progress * video.duration;
-          },
-        });
+        ScrollTrigger.create({ trigger:'#hero-zone', start:'top top', end:'bottom bottom', scrub:.5, onUpdate: s => { video.currentTime = s.progress * video.duration; } });
       });
       if (video.readyState >= 1) video.dispatchEvent(new Event('loadedmetadata'));
+    } else {
+      video.style.display = 'none';
+      const img = document.createElement('img');
+      img.src = 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1920&q=80';
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+      video.parentElement.insertBefore(img, video);
     }
+    gsap.to('.hero-content', { scrollTrigger: { trigger:'#hero-zone', start:'top top', end:'20% top', scrub: true }, opacity:0, y:-60, ease:'none' });
+    gsap.fromTo('.hero-content', { opacity:0, y:50 }, { opacity:1, y:0, duration:1.6, ease:'power3.out', delay:.2 });
 
-    // Hero content fade out as you scroll
-    gsap.to('.hero-content', {
-      scrollTrigger: {
-        trigger: '#hero-scroll-zone',
-        start: 'top top',
-        end: '18% top',
-        scrub: true,
-      },
-      opacity: 0, y: -70, ease: 'none',
+    // Scroll reveals
+    gsap.utils.toArray('.preview-card').forEach((el,i) => {
+      gsap.fromTo(el, {opacity:0,y:60}, {opacity:1,y:0,duration:.7,ease:'power3.out', delay:i*.1, scrollTrigger:{trigger:'.preview-grid',start:'top 85%',once:true}});
     });
-    gsap.to('.hero-scroll-hint, .hero-badge', {
-      scrollTrigger: {
-        trigger: '#hero-scroll-zone',
-        start: 'top top',
-        end: '10% top',
-        scrub: true,
-      },
-      opacity: 0, ease: 'none',
+    gsap.utils.toArray('.value-item').forEach((el,i) => {
+      gsap.fromTo(el,{opacity:0,x:-30},{opacity:1,x:0,duration:.6,ease:'power3.out',delay:i*.1,scrollTrigger:{trigger:'.values-inner',start:'top 85%',once:true}});
     });
-
-    // Hero content entrance
-    gsap.fromTo('.hero-content',
-      { opacity: 0, y: 50 },
-      { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', delay: 0.3 }
-    );
-    gsap.fromTo('.hero-scroll-hint, .hero-badge',
-      { opacity: 0 },
-      { opacity: 1, duration: 1, ease: 'power2.out', delay: 1.5 }
-    );
-
-    // ── SCROLL REVEALS ──────────────────────────────────────────────
-    // Section labels & h2
-    gsap.utils.toArray('.section-label, .fleet-header-text h2, .fleet-header-text p, .booking-header h2, .booking-header p, .about-left .section-label').forEach(el => {
-      gsap.fromTo(el,
-        { opacity: 0, y: 45 },
-        { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true } }
-      );
+    gsap.utils.toArray('.testi-card').forEach((el,i) => {
+      gsap.fromTo(el,{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'power3.out',delay:i*.12,scrollTrigger:{trigger:'.testi-grid',start:'top 85%',once:true}});
     });
-
-    // Fleet header image
-    gsap.fromTo('.fleet-header-img-wrap',
-      { opacity: 0, x: 60 },
-      { opacity: 1, x: 0, duration: 1, ease: 'power3.out',
-        scrollTrigger: { trigger: '.fleet-header', start: 'top 80%', once: true } }
-    );
-
-    // Car cards stagger
-    gsap.fromTo('.car-card',
-      { opacity: 0, y: 60 },
-      {
-        opacity: 1, y: 0, duration: 0.65, ease: 'power3.out', stagger: 0.08,
-        clearProps: 'transform',
-        scrollTrigger: { trigger: '#fleet-grid', start: 'top 85%', once: true },
-      }
-    );
-
-    // Booking steps
-    gsap.fromTo('.step',
-      { opacity: 0, y: 50 },
-      {
-        opacity: 1, y: 0, duration: 0.65, ease: 'power3.out', stagger: 0.15,
-        scrollTrigger: { trigger: '.booking-steps', start: 'top 82%', once: true },
-      }
-    );
-
-    // About left
-    gsap.fromTo('.about-left',
-      { opacity: 0, x: -50 },
-      { opacity: 1, x: 0, duration: 1, ease: 'power3.out',
-        scrollTrigger: { trigger: '.about-inner', start: 'top 80%', once: true } }
-    );
-
-    // Stats
-    gsap.fromTo('.stat-item',
-      { opacity: 0, y: 40 },
-      {
-        opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.12,
-        scrollTrigger: { trigger: '.stats-grid', start: 'top 82%', once: true },
-      }
-    );
-
-    // About heading word split
-    (function splitHeading() {
-      const h = document.getElementById('about-heading');
-      if (!h) return;
-      const words = h.textContent.trim().split(' ');
-      h.innerHTML = words.map(w =>
-        `<span style="overflow:hidden;display:inline-block;"><span class="ah-word" style="display:inline-block;">${w}&nbsp;</span></span>`
-      ).join('');
-      gsap.fromTo('.ah-word',
-        { y: '105%' },
-        { y: '0%', duration: 0.85, ease: 'power3.out', stagger: 0.05,
-          scrollTrigger: { trigger: h, start: 'top 85%', once: true } }
-      );
-    })();
-
-    // ── COUNTERS ────────────────────────────────────────────────────
-    document.querySelectorAll('.stat-number').forEach(el => {
-      const target = parseInt(el.dataset.target);
-      const suffix = el.dataset.suffix || '';
-      ScrollTrigger.create({
-        trigger: el, start: 'top 88%', once: true,
-        onEnter: () => {
-          const obj = { val: 0 };
-          gsap.to(obj, {
-            val: target, duration: 2.2, ease: 'power2.out',
-            onUpdate() { el.textContent = Math.round(obj.val).toLocaleString() + suffix; },
-          });
-        },
-      });
+    ['split-img','split-content'].forEach(cls => {
+      gsap.fromTo(`.${cls}`,{opacity:0,x:cls==='split-img'?-50:50},{opacity:1,x:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.split-inner',start:'top 80%',once:true}});
     });
-
-    // ── BOOKING FORM ────────────────────────────────────────────────
-    function populateCarSelect() {
-      const sel = document.getElementById('car-select');
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">— Select a vehicle —</option>';
-      FLEET.forEach(car => {
-        const opt = document.createElement('option');
-        opt.value = car.id;
-        opt.dataset.nadPrice = car.nadPrice;
-        opt.textContent = `${car.name}  —  ${formatPrice(car.nadPrice)} / day`;
-        sel.appendChild(opt);
-      });
-      if (prev) sel.value = prev;
-    }
-
-    function calculateBookingTotal() {
-      const pickup = new Date(document.getElementById('pickup-date').value);
-      const ret    = new Date(document.getElementById('return-date').value);
-      const carSel = document.getElementById('car-select');
-      const summary = document.getElementById('price-summary');
-      if (!carSel || !summary) return;
-      if (!carSel.value || isNaN(pickup.getTime()) || isNaN(ret.getTime()) || ret <= pickup) {
-        summary.style.display = 'none';
-        return;
-      }
-      const days = Math.max(1, Math.round((ret - pickup) / 86400000));
-      const nad  = parseFloat(carSel.selectedOptions[0].dataset.nadPrice);
-      const total = nad * days;
-      const car   = FLEET.find(f => f.id === carSel.value);
-      summary.style.display = 'block';
-      summary.innerHTML = `
-        <div class="summary-line"><span>${car.name}</span></div>
-        <div class="summary-line">
-          <span>${days} day${days > 1 ? 's' : ''}</span>
-          <span>${formatPrice(nad)} / day</span>
-        </div>
-        <div class="summary-total">
-          <span>Total Estimate</span>
-          <span class="total-price">${formatPrice(total)}</span>
-        </div>
-        <p class="summary-note">*Final price confirmed at pickup. Includes basic insurance & VAT.</p>
-      `;
-    }
-
-    populateCarSelect();
-
-    const pickupIn = document.getElementById('pickup-date');
-    const returnIn = document.getElementById('return-date');
-    const carSel   = document.getElementById('car-select');
-    const today    = new Date().toISOString().split('T')[0];
-    pickupIn.min = today;
-    returnIn.min = today;
-    pickupIn.addEventListener('change', () => { returnIn.min = pickupIn.value; calculateBookingTotal(); });
-    returnIn.addEventListener('change', calculateBookingTotal);
-    carSel.addEventListener('change', calculateBookingTotal);
-
-    // "Book This Car" buttons pre-select + scroll
-    document.querySelectorAll('.btn-book-car').forEach(btn => {
-      btn.addEventListener('click', () => {
-        lenis.scrollTo('#booking', { duration: 1.4, offset: -80 });
-        setTimeout(() => {
-          carSel.value = btn.dataset.carId;
-          carSel.dispatchEvent(new Event('change'));
-        }, 700);
-      });
-    });
-
-    // Sync hidden fields before submit
-    document.getElementById('booking-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const form = e.target;
-      const btn = document.getElementById('submit-btn');
-
-      // Sync hidden fields
-      document.getElementById('form-vehicle').value  = carSel.selectedOptions[0]?.text || '';
-      document.getElementById('form-pickup').value   = pickupIn.value;
-      document.getElementById('form-return').value   = returnIn.value;
-      document.getElementById('form-location').value = document.getElementById('pickup-location').value;
-
-      btn.textContent = 'Sending…';
-      btn.disabled = true;
-
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' },
-        });
-        if (res.ok) {
-          btn.textContent = '✓ Reservation Sent!';
-          btn.style.background = '#16a34a';
-          form.reset();
-          document.getElementById('price-summary').style.display = 'none';
-          setTimeout(() => {
-            btn.textContent = 'Confirm Reservation';
-            btn.style.background = '';
-            btn.disabled = false;
-          }, 5000);
-        } else {
-          throw new Error('failed');
-        }
-      } catch {
-        btn.textContent = 'Error — Try Again';
-        btn.style.background = 'var(--red-dark)';
-        btn.disabled = false;
-      }
-    });
-
-    // ── FINAL REFRESH ───────────────────────────────────────────────
     setTimeout(() => ScrollTrigger.refresh(), 250);
-
-  }); // DOMContentLoaded
+  });
   </script>
-
 </body>
 </html>

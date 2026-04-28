@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="description" content="Apex Rentals Fleet — Premium cars for hire in Namibia.">
+  <title>Our Fleet | Apex Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="cars-data.js"></script>
+  <style>
+  /* ── PAGE HEADER ──────────────────────────────────── */
+  .page-hdr{padding:10rem var(--pad) 4rem;background:var(--dark);position:relative;overflow:hidden}
+  .page-hdr::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(232,0,29,.05) 1px,transparent 1px);background-size:36px 36px}
+  .page-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+  .page-hdr .breadcrumb{font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1.5rem}
+  .page-hdr .breadcrumb a{color:rgba(255,255,255,.3);transition:color .2s}.page-hdr .breadcrumb a:hover{color:var(--red)}
+  .page-hdr h1{font-family:var(--font-d);font-size:clamp(3rem,7vw,6rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:.95}
+  .page-hdr h1 em{font-style:italic;color:var(--red)}
+  .page-hdr p{font-size:1rem;color:rgba(255,255,255,.5);margin-top:1.25rem;max-width:50ch;line-height:1.7}
+
+  /* ── HUD SECTION ──────────────────────────────────── */
+  .hud{background:var(--dark);min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .hud::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(232,0,29,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+  /* spotlight behind car */
+  .hud::after{content:'';position:absolute;right:5%;top:50%;transform:translateY(-50%);width:55%;height:80%;background:radial-gradient(ellipse,rgba(232,0,29,.06) 0%,transparent 70%);pointer-events:none}
+
+  .hud-wrap{display:grid;grid-template-columns:42% 58%;flex:1;min-height:100vh;position:relative;z-index:1}
+
+  /* ── LEFT PANEL ───────────────────────────────────── */
+  .hud-left{display:flex;flex-direction:column;justify-content:center;padding:6rem 3rem 5rem 4rem;color:var(--white);position:relative}
+  .hud-left::after{content:'';position:absolute;right:0;top:10%;bottom:10%;width:1px;background:linear-gradient(to bottom,transparent,rgba(232,0,29,.3),transparent)}
+  .hud-vehicle-id{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+  .hud-index{font-size:.65rem;font-weight:600;letter-spacing:.2em;color:rgba(255,255,255,.3);font-family:monospace}
+  .hud-cat-badge{padding:.2rem .7rem;border:1px solid var(--red);font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+  .hud-car-name{font-family:var(--font-d);font-size:clamp(2rem,4vw,3.5rem);font-weight:900;line-height:.95;letter-spacing:-.02em;margin-bottom:.5rem}
+  .hud-car-name em{font-style:italic;color:rgba(255,255,255,.55);font-size:.75em;display:block}
+  .hud-tagline{font-size:.82rem;color:rgba(255,255,255,.4);margin-bottom:2rem;font-style:italic}
+
+  .hud-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06);margin-bottom:2rem}
+  .hud-stat{background:#0d0d0d;padding:.9rem .5rem;text-align:center}
+  .hud-stat-val{font-family:var(--font-d);font-size:1.6rem;font-weight:900;color:var(--white);line-height:1;display:block}
+  .hud-stat-unit{font-size:.65rem;color:var(--red);font-weight:700;letter-spacing:.05em}
+  .hud-stat-lbl{font-size:.55rem;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;display:block;margin-top:.2rem}
+
+  .hud-specs{margin-bottom:1.75rem}
+  .hud-spec-row{display:flex;justify-content:space-between;align-items:baseline;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .hud-spec-row:last-child{border-bottom:none}
+  .hud-spec-row span:first-child{font-size:.7rem;color:rgba(255,255,255,.35);letter-spacing:.08em;text-transform:uppercase}
+  .hud-spec-row span:last-child{font-size:.82rem;color:rgba(255,255,255,.8);font-weight:500;text-align:right;max-width:55%}
+
+  .hud-features{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:2rem}
+  .hud-chip{padding:.2rem .65rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:.62rem;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.55)}
+
+  .hud-price-bar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:1rem}
+  .hud-price-from{font-size:.65rem;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.15rem}
+  .hud-price-amt{font-family:var(--font-d);font-size:2rem;font-weight:900;color:var(--white);line-height:1}
+  .hud-price-unit{font-size:.72rem;color:rgba(255,255,255,.35);margin-left:.3rem}
+  .btn-hud-book{padding:.75rem 1.5rem;background:var(--red);color:var(--white);border:none;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s;white-space:nowrap}
+  .btn-hud-book:hover{background:var(--red-dark)}
+
+  .hud-actions{display:flex;gap:.75rem}
+  .btn-hud-specs{flex:1;padding:.75rem;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:border-color .2s,color .2s}
+  .btn-hud-specs:hover{border-color:var(--white);color:var(--white)}
+
+  /* ── RIGHT PANEL ──────────────────────────────────── */
+  .hud-right{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5rem 3rem 5rem 2rem;position:relative}
+  .hud-img-wrap{position:relative;width:100%;max-width:680px;perspective:1200px}
+  .hud-car-img{width:100%;height:52vh;object-fit:cover;object-position:center;filter:drop-shadow(0 30px 80px rgba(0,0,0,.9));transform-style:preserve-3d;transition:opacity .4s;display:block}
+  /* Gradient fade: blend car image edges into dark bg */
+  .hud-img-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--dark) 0%,transparent 12%,transparent 88%,var(--dark) 100%),linear-gradient(to bottom,transparent 0%,transparent 65%,var(--dark) 100%);pointer-events:none;z-index:2}
+
+  /* HUD corner brackets */
+  .hud-corner{position:absolute;width:28px;height:28px;z-index:3;transform-origin:center}
+  .hud-corner-tl{top:-6px;left:-6px;border-top:2px solid var(--red);border-left:2px solid var(--red)}
+  .hud-corner-tr{top:-6px;right:-6px;border-top:2px solid var(--red);border-right:2px solid var(--red)}
+  .hud-corner-bl{bottom:-6px;left:-6px;border-bottom:2px solid var(--red);border-left:2px solid var(--red)}
+  .hud-corner-br{bottom:-6px;right:-6px;border-bottom:2px solid var(--red);border-right:2px solid var(--red)}
+  /* scan line */
+  .hud-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(232,0,29,.4) 30%,rgba(232,0,29,.9) 50%,rgba(232,0,29,.4) 70%,transparent);box-shadow:0 0 16px rgba(232,0,29,.6);top:0;z-index:4;pointer-events:none;opacity:0}
+
+  /* thumbnail strip */
+  .hud-thumbs{display:flex;gap:.6rem;margin-top:1.5rem;justify-content:center;z-index:3}
+  .hud-thumb{width:68px;height:44px;object-fit:cover;opacity:.4;border:1px solid transparent;transition:opacity .25s,border-color .25s;cursor:none}
+  .hud-thumb.active{opacity:1;border-color:var(--red)}
+  .hud-thumb:hover{opacity:.8}
+
+  /* ── BOTTOM NAV ───────────────────────────────────── */
+  .hud-nav{display:flex;align-items:center;justify-content:center;gap:2rem;padding:1.5rem var(--pad) 2rem;position:relative;z-index:5;background:var(--dark);border-top:1px solid rgba(255,255,255,.05)}
+  .hud-arrow{background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:border-color .2s,color .2s,background .2s}
+  .hud-arrow:hover{border-color:var(--red);color:var(--white);background:rgba(232,0,29,.1)}
+  .hud-dots{display:flex;gap:.6rem}
+  .hud-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);border:none;padding:0;transition:background .25s,transform .25s}
+  .hud-dot.active{background:var(--red);transform:scale(1.3)}
+  .btn-show-all{padding:.6rem 1.4rem;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.6);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;margin-left:1rem}
+  .btn-show-all:hover,.btn-show-all.active{background:var(--white);color:var(--black);border-color:var(--white)}
+
+  /* ── SHOW ALL GRID ────────────────────────────────── */
+  .fleet-all{padding:5rem 0 6rem;background:var(--white);display:none}
+  .fleet-all-header{margin-bottom:3rem}
+  .fleet-all-header h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .all-filters{display:flex;gap:.5rem;margin-top:1.5rem;flex-wrap:wrap}
+  .all-filter{padding:.45rem 1.2rem;border:1px solid var(--gray-200);background:transparent;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-600);transition:all .2s}
+  .all-filter:hover,.all-filter.active{background:var(--black);color:var(--white);border-color:var(--black)}
+  .all-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+  .all-card{background:var(--white);border:1px solid var(--gray-200);overflow:hidden;transition:box-shadow .4s,border-color .4s;transform-style:preserve-3d;will-change:transform;opacity:0}
+  .all-card:hover{box-shadow:0 20px 60px rgba(0,0,0,.12);border-color:var(--gray-400)}
+  .all-card-img{position:relative;aspect-ratio:16/10;overflow:hidden}
+  .all-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .all-card:hover .all-card-img img{transform:scale(1.04)}
+  .all-card-badge{position:absolute;top:10px;left:10px;padding:.22rem .6rem;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);color:var(--white);font-size:.58rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .all-card-body{padding:1.1rem 1.2rem 1.25rem}
+  .all-card-name{font-family:var(--font-d);font-size:.95rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.5rem}
+  .all-card-specs{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.75rem}
+  .all-chip{padding:.18rem .5rem;background:var(--gray-100);font-size:.6rem;font-weight:500;color:var(--gray-600)}
+  .all-card-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem}
+  .all-price{font-family:var(--font-d);font-size:1.3rem;font-weight:700}
+  .all-price sub{font-size:.65rem;font-weight:400;color:var(--gray-400);vertical-align:baseline}
+  .btn-all-specs{padding:.55rem 1rem;background:var(--black);color:var(--white);border:none;font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;transition:background .2s}
+  .btn-all-specs:hover{background:var(--red)}
+
+  /* ── CAR DETAIL MODAL ─────────────────────────────── */
+  .modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(12px)}
+  .modal-box{position:relative;z-index:1;background:var(--white);width:90vw;max-width:1100px;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:55% 45%}
+  .modal-gallery{position:sticky;top:0;height:90vh;overflow:hidden;background:#000}
+  .modal-main-img{width:100%;height:60%;object-fit:cover;display:block}
+  .modal-thumb-strip{display:flex;gap:.5rem;padding:.75rem;background:#111;overflow-x:auto}
+  .modal-thumb{width:80px;height:52px;object-fit:cover;opacity:.5;border:1.5px solid transparent;transition:opacity .2s,border-color .2s;flex-shrink:0;cursor:none}
+  .modal-thumb.active{opacity:1;border-color:var(--red)}
+  .modal-desc-img{padding:.75rem;background:#111}
+  .modal-desc-img p{font-size:.82rem;color:rgba(255,255,255,.5);line-height:1.7;font-style:italic}
+  .modal-close{position:fixed;top:1.5rem;right:1.5rem;z-index:10;width:44px;height:44px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.2rem;backdrop-filter:blur(8px);transition:background .2s}
+  .modal-close:hover{background:var(--red);border-color:var(--red)}
+  .modal-info{padding:2.5rem;overflow-y:auto;max-height:90vh}
+  .modal-cat{font-size:.65rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:.6rem}
+  .modal-title{font-family:var(--font-d);font-size:1.8rem;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-bottom:.4rem}
+  .modal-tagline{font-size:.85rem;color:var(--gray-600);font-style:italic;margin-bottom:1.5rem}
+  .modal-perf{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--gray-200);margin-bottom:1.5rem}
+  .mp-item{background:var(--gray-50);padding:.75rem .5rem;text-align:center}
+  .mp-val{font-family:var(--font-d);font-size:1.4rem;font-weight:900;line-height:1;display:block}
+  .mp-unit{font-size:.62rem;color:var(--red);font-weight:700}
+  .mp-lbl{font-size:.55rem;color:var(--gray-400);letter-spacing:.1em;text-transform:uppercase;display:block;margin-top:.2rem}
+  .modal-tabs{display:flex;gap:0;border-bottom:1px solid var(--gray-200);margin-bottom:1.5rem}
+  .modal-tab{padding:.65rem 1.2rem;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);background:transparent;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+  .modal-tab.active{color:var(--black);border-bottom-color:var(--red)}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .spec-table{width:100%;border-collapse:collapse;margin-bottom:1rem}
+  .spec-table tr{border-bottom:1px solid var(--gray-200)}
+  .spec-table td:first-child{font-size:.72rem;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;padding:.6rem 0;width:40%}
+  .spec-table td:last-child{font-size:.85rem;font-weight:500;padding:.6rem 0;text-align:right}
+  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+  .feat-item{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--gray-600)}
+  .feat-item::before{content:'';width:5px;height:5px;background:var(--red);border-radius:50%;flex-shrink:0}
+  .inc-list{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+  .inc-item{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--black)}
+  .inc-item::before{content:'✓';color:var(--red);font-weight:700;font-size:.85rem}
+  .terrain-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+  .terrain-tag{padding:.25rem .75rem;background:var(--gray-100);font-size:.7rem;font-weight:500;color:var(--gray-600)}
+  .modal-book-bar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem;background:var(--black);margin-top:1.5rem}
+  .modal-book-price{font-family:var(--font-d);font-size:1.6rem;font-weight:900;color:var(--white);line-height:1}
+  .modal-book-price sub{font-size:.65rem;color:rgba(255,255,255,.4);vertical-align:baseline;font-family:var(--font-b);font-weight:400}
+
+  /* ── RESPONSIVE ───────────────────────────────────── */
+  @media(max-width:1200px){.all-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:1024px){.hud-wrap{grid-template-columns:1fr}.hud-left{padding:6rem 2rem 2rem}.hud-right{padding:0 2rem 2rem}.hud-car-img{height:40vw}.all-grid{grid-template-columns:repeat(2,1fr)}.modal-box{grid-template-columns:1fr}.modal-gallery{position:relative;height:auto}}
+  @media(max-width:640px){.all-grid{grid-template-columns:1fr}.hud-quick{grid-template-columns:repeat(2,1fr)}.hud-car-img{height:50vw}.modal-info{padding:1.5rem}.feat-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-logo"><span>A</span>pex Rentals</div>
+    <div class="loader-tagline">Loading Fleet Data</div>
+    <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+  <div id="page-transition"></div>
+  <div id="cursor-dot"></div>
+  <div id="cursor-outline"></div>
+
+  <nav class="navbar dark" id="navbar">
+    <a href="index.html" class="nav-logo"><span>A</span>pex Rentals</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="fleet.html" class="active">Fleet</a></li>
+      <li><a href="booking.html">Book</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-right">
+      <select class="currency-select" id="currency-nav"></select>
+      <a href="booking.html" class="nav-cta">Book Now</a>
+    </div>
+    <button class="nav-hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-hdr">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Fleet</div>
+      <h1>Our <em>Fleet.</em></h1>
+      <p>Eight exceptional vehicles. One exceptional country. Choose your machine.</p>
+    </div>
+  </div>
+
+  <!-- 3D HUD -->
+  <section class="hud" id="hud-section">
+    <div class="hud-wrap">
+      <!-- Left Panel -->
+      <div class="hud-left" id="hud-left">
+        <div class="hud-vehicle-id">
+          <span class="hud-index" id="hud-index">01 / 08</span>
+          <span class="hud-cat-badge" id="hud-cat">Luxury SUV</span>
+        </div>
+        <h2 class="hud-car-name" id="hud-name">Range Rover<em>Sport</em></h2>
+        <p class="hud-tagline" id="hud-tagline">The definitive luxury adventure machine.</p>
+        <div class="hud-quick" id="hud-quick">
+          <div class="hud-stat"><span class="hud-stat-val" id="hs-power">530</span><span class="hud-stat-unit">hp</span><span class="hud-stat-lbl">Power</span></div>
+          <div class="hud-stat"><span class="hud-stat-val" id="hs-torque">750</span><span class="hud-stat-unit">Nm</span><span class="hud-stat-lbl">Torque</span></div>
+          <div class="hud-stat"><span class="hud-stat-val" id="hs-accel">4.3</span><span class="hud-stat-unit">sec</span><span class="hud-stat-lbl">0–100</span></div>
+          <div class="hud-stat"><span class="hud-stat-val" id="hs-speed">250</span><span class="hud-stat-unit">km/h</span><span class="hud-stat-lbl">Top Speed</span></div>
+        </div>
+        <div class="hud-specs" id="hud-specs"></div>
+        <div class="hud-features" id="hud-features"></div>
+        <div class="hud-price-bar">
+          <div>
+            <span class="hud-price-from">From</span>
+            <span class="hud-price-amt" id="hud-price">N$4,500</span>
+            <span class="hud-price-unit">/ day</span>
+          </div>
+          <button class="btn-hud-book" id="hud-book-btn">Book This Car →</button>
+        </div>
+        <div class="hud-actions">
+          <button class="btn-hud-specs" id="hud-specs-btn">⊞ Full Specifications</button>
+        </div>
+      </div>
+      <!-- Right Panel -->
+      <div class="hud-right">
+        <div class="hud-img-wrap" id="hud-img-wrap">
+          <img class="hud-car-img" id="hud-img" src="" alt="">
+          <div class="hud-corner hud-corner-tl"></div>
+          <div class="hud-corner hud-corner-tr"></div>
+          <div class="hud-corner hud-corner-bl"></div>
+          <div class="hud-corner hud-corner-br"></div>
+          <div class="hud-scan" id="hud-scan"></div>
+        </div>
+        <div class="hud-thumbs" id="hud-thumbs"></div>
+      </div>
+    </div>
+    <!-- Navigation -->
+    <div class="hud-nav">
+      <button class="hud-arrow" id="hud-prev">&#8592;</button>
+      <div class="hud-dots" id="hud-dots"></div>
+      <button class="hud-arrow" id="hud-next">&#8594;</button>
+      <button class="btn-show-all" id="btn-show-all">⊞ Show All Vehicles</button>
+    </div>
+  </section>
+
+  <!-- Show All Grid -->
+  <section class="fleet-all" id="fleet-all">
+    <div class="container">
+      <div class="fleet-all-header">
+        <span class="section-label">Complete Fleet</span>
+        <h2>All 8 Vehicles</h2>
+        <div class="all-filters">
+          <button class="all-filter active" data-filter="all">All</button>
+          <button class="all-filter" data-filter="suv">SUVs</button>
+          <button class="all-filter" data-filter="sports">Sports</button>
+          <button class="all-filter" data-filter="hatch">Hatchbacks</button>
+          <button class="all-filter" data-filter="4x4">4×4s</button>
+        </div>
+      </div>
+      <div class="all-grid" id="all-grid"></div>
+    </div>
+  </section>
+
+  <!-- Car Detail Modal -->
+  <div class="modal" id="car-modal">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-box" id="modal-box">
+      <div class="modal-gallery" id="modal-gallery">
+        <img class="modal-main-img" id="modal-main-img" src="" alt="">
+        <div class="modal-thumb-strip" id="modal-thumbs"></div>
+        <div class="modal-desc-img" id="modal-desc-img"></div>
+      </div>
+      <div class="modal-info" id="modal-info"></div>
+    </div>
+  </div>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div><div class="footer-logo"><span>A</span>pex Rentals</div><p class="footer-tagline">Namibia's most trusted premium car hire. Drive. Elevated.</p><div class="social-icons"><a href="https://wa.me/264810000000" class="social-icon" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a><a href="#" class="social-icon" aria-label="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a></div></div>
+        <div class="footer-col"><h4>Fleet</h4><ul><li><a href="fleet.html">Luxury SUVs</a></li><li><a href="fleet.html">Sports Cars</a></li><li><a href="fleet.html">Hatchbacks</a></li><li><a href="fleet.html">4x4 / Off-Road</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="booking.html">Book a Car</a></li><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li></ul></div>
+        <div class="footer-col"><h4>Locations</h4><ul><li><a href="#">Windhoek</a></li><li><a href="#">Swakopmund</a></li><li><a href="#">Walvis Bay</a></li><li><a href="#">Airport</a></li></ul></div>
+        <div class="footer-col footer-contact"><h4>Contact</h4><p><strong>Apex Rentals (Pty) Ltd</strong><br>123 Independence Avenue<br>Windhoek West, Namibia<br><br><strong>Tel:</strong> +264 61 000 0000<br><strong>Email:</strong> info@apexrentals.na</p></div>
+      </div>
+      <div class="footer-currency-row"><label>Currency</label><select class="currency-select" id="currency-footer"></select></div>
+      <div class="footer-bottom"><p>© 2026 Apex Rentals (Pty) Ltd.</p><p><a href="#">Terms apply.</a></p></div>
+    </div>
+  </footer>
+
+  <script>
+  // ── CURRENCY SELECTS ─────────────────────────────────────────────
+  function buildCurrencySelects() {
+    document.querySelectorAll('.currency-select').forEach(sel => {
+      Object.entries(CURRENCIES).forEach(([code,c]) => {
+        const o = document.createElement('option');
+        o.value = code; o.textContent = `${c.flag} ${code}`; sel.appendChild(o);
+      });
+      sel.addEventListener('change', e => {
+        activeCurrency = e.target.value;
+        document.querySelectorAll('.currency-select').forEach(s => s.value = activeCurrency);
+        updateAllHUDPrices();
+      });
+    });
+  }
+  function updateAllHUDPrices() {
+    if (CARS[hudIdx]) document.getElementById('hud-price').textContent = formatPrice(CARS[hudIdx].nadPrice) + ' ';
+    document.querySelectorAll('[data-nad]').forEach(el => el.textContent = formatPrice(+el.dataset.nad));
+  }
+
+  // ── LOADER ───────────────────────────────────────────────────────
+  (function() {
+    const bar = document.getElementById('loader-bar'), pct = document.getElementById('loader-pct');
+    let p = 0;
+    const iv = setInterval(() => { p += Math.random()*18; if(p>88) p=88; bar.style.width=p+'%'; pct.textContent=Math.floor(p)+'%'; }, 120);
+    function done() { clearInterval(iv); bar.style.width='100%'; pct.textContent='100%';
+      setTimeout(() => gsap.to('#loader',{yPercent:-100,duration:.85,ease:'power3.inOut',onComplete:()=>document.getElementById('loader').style.display='none'}), 280);
+    }
+    document.readyState==='complete' ? done() : window.addEventListener('load', done);
+  })();
+
+  // Page transition in
+  gsap.set('#page-transition',{scaleY:1,transformOrigin:'top'});
+  gsap.to('#page-transition',{scaleY:0,duration:.5,ease:'power3.out',delay:.1});
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href||href.startsWith('#')||href.startsWith('http')||href.startsWith('mailto')||href.startsWith('tel')) return;
+    link.addEventListener('click', e => { e.preventDefault();
+      gsap.to('#page-transition',{scaleY:1,transformOrigin:'bottom',duration:.4,ease:'power2.in',onComplete:()=>window.location.href=href});
+    });
+  });
+
+  // ── HUD STATE ────────────────────────────────────────────────────
+  let hudIdx = 0;
+  let hudImgIdx = 0;
+  let isTransitioning = false;
+
+  function hudSetImage(imgIdx) {
+    hudImgIdx = imgIdx;
+    const car = CARS[hudIdx];
+    const mainImg = document.getElementById('hud-img');
+    gsap.to(mainImg,{opacity:0,duration:.25,onComplete:()=>{
+      mainImg.src = car.images[imgIdx];
+      gsap.to(mainImg,{opacity:1,duration:.4});
+    }});
+    document.querySelectorAll('.hud-thumb').forEach((t,i)=>t.classList.toggle('active',i===imgIdx));
+  }
+
+  function showCar(idx, dir) {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    const car = CARS[idx];
+    hudIdx = idx; hudImgIdx = 0;
+    const dX = dir >= 0 ? -80 : 80;
+
+    // Exit animation
+    const exitTargets = ['#hud-img','#hud-name','#hud-tagline','#hud-quick','#hud-specs','#hud-features','#hud-price-bar'];
+    const tl = gsap.timeline({ onComplete: () => { isTransitioning = false; } });
+    tl.to('#hud-img', { x: dX, opacity: 0, duration: .35, ease: 'power2.in' })
+      .to(['#hud-name','#hud-tagline','#hs-power','#hs-torque','#hs-accel','#hs-speed'], { opacity: 0, y: -12, duration: .25, stagger: .04 }, '<')
+      .to('.hud-spec-row,.hud-chip,.hud-price-bar', { opacity: 0, duration: .2 }, '<');
+
+    // Update data mid-transition
+    tl.add(() => {
+      // Index
+      document.getElementById('hud-index').textContent = String(idx+1).padStart(2,'0') + ' / 08';
+      document.getElementById('hud-cat').textContent = car.categoryLabel;
+
+      // Name (make + model on separate elements)
+      const nm = document.getElementById('hud-name');
+      nm.innerHTML = `${car.make}<em>${car.model}</em>`;
+
+      document.getElementById('hud-tagline').textContent = car.tagline;
+
+      // Stats
+      document.getElementById('hs-power').textContent = car.perf.power;
+      document.getElementById('hs-torque').textContent = car.perf.torque;
+      document.getElementById('hs-accel').textContent = car.perf.accel;
+      document.getElementById('hs-speed').textContent = car.perf.topSpeed;
+
+      // Specs
+      document.getElementById('hud-specs').innerHTML = car.specs.slice(0,5).map(([l,v])=>
+        `<div class="hud-spec-row"><span>${l}</span><span>${v}</span></div>`).join('');
+
+      // Features (first 5)
+      document.getElementById('hud-features').innerHTML = car.features.slice(0,5).map(f=>
+        `<span class="hud-chip">${f}</span>`).join('');
+
+      // Price
+      document.getElementById('hud-price').textContent = formatPrice(car.nadPrice);
+
+      // Image
+      document.getElementById('hud-img').src = car.images[0];
+
+      // Thumbnails
+      const thumbs = document.getElementById('hud-thumbs');
+      thumbs.innerHTML = car.images.map((src,i)=>
+        `<img class="hud-thumb${i===0?' active':''}" src="${src}" alt="${car.make} ${car.model}" data-i="${i}">`
+      ).join('');
+      thumbs.querySelectorAll('.hud-thumb').forEach(t=>t.addEventListener('click',()=>hudSetImage(+t.dataset.i)));
+
+      // Dots
+      document.querySelectorAll('.hud-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+    });
+
+    // Enter animation
+    tl.fromTo('#hud-img', { x: -dX, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'power3.out' })
+      .fromTo(['#hud-name em','#hud-name'], { opacity:0, y:20 }, { opacity:1, y:0, duration:.5, ease:'power3.out', stagger:.05 }, '<')
+      .fromTo('#hud-tagline', { opacity:0 }, { opacity:1, duration:.4 }, '<.15')
+      .fromTo(['#hs-power','#hs-torque','#hs-accel','#hs-speed'], { opacity:0, y:16 }, { opacity:1, y:0, duration:.4, stagger:.07, ease:'power3.out' }, '<.05')
+      .fromTo('.hud-spec-row', { opacity:0, x:-20 }, { opacity:1, x:0, duration:.35, stagger:.05, ease:'power2.out' }, '<.1')
+      .fromTo('.hud-chip', { opacity:0 }, { opacity:1, duration:.3, stagger:.03 }, '<.15')
+      .fromTo('.hud-price-bar', { opacity:0, y:10 }, { opacity:1, y:0, duration:.4, ease:'power2.out' }, '<.2')
+      // HUD corners
+      .fromTo(['.hud-corner-tl','.hud-corner-tr'], { width:0 }, { width:28, duration:.4, ease:'power2.out' }, '<')
+      .fromTo(['.hud-corner-bl','.hud-corner-br'], { height:0 }, { height:28, duration:.4, ease:'power2.out' }, '<.1')
+      // Scan line
+      .fromTo('#hud-scan', { top:'0%', opacity:.85 }, { top:'100%', opacity:0, duration:1.2, ease:'power1.inOut' }, '<.2');
+  }
+
+  // ── SHOW ALL GRID ─────────────────────────────────────────────────
+  function buildAllGrid(filter='all') {
+    const grid = document.getElementById('all-grid');
+    grid.innerHTML = '';
+    const visible = CARS.filter(c => filter==='all' || c.category===filter);
+    visible.forEach((car,i) => {
+      const card = document.createElement('div');
+      card.className = 'all-card';
+      card.dataset.cat = car.category;
+      card.innerHTML = `
+        <div class="all-card-img">
+          <img src="${car.images[0]}" alt="${car.make} ${car.model}" loading="lazy">
+          <span class="all-card-badge">${car.categoryLabel}</span>
+        </div>
+        <div class="all-card-body">
+          <div class="all-card-name">${car.make} ${car.model}</div>
+          <div class="all-card-specs">
+            <span class="all-chip">${car.perf.power}${car.perf.powerUnit}</span>
+            <span class="all-chip">0–100 in ${car.perf.accel}s</span>
+            <span class="all-chip">${car.specs[0][1]}</span>
+          </div>
+          <div class="all-card-footer">
+            <div class="all-price"><span data-nad="${car.nadPrice}">${formatPrice(car.nadPrice)}</span><sub>/day</sub></div>
+            <button class="btn-all-specs" data-id="${car.id}">Full Specs</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+      gsap.fromTo(card,{opacity:0,y:40},{opacity:1,y:0,duration:.55,ease:'power3.out',delay:i*.06});
+      // 3D tilt
+      card.addEventListener('mousemove', e => {
+        const r=card.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+        gsap.to(card,{rotateY:dx*10,rotateX:-dy*10,transformPerspective:900,duration:.4,ease:'power2.out'});
+      });
+      card.addEventListener('mouseleave',()=>gsap.to(card,{rotateX:0,rotateY:0,duration:.6,ease:'elastic.out(1,.5)'}));
+    });
+    // Spec buttons
+    grid.querySelectorAll('.btn-all-specs').forEach(btn=>btn.addEventListener('click',()=>openModal(btn.dataset.id)));
+  }
+
+  // ── MODAL ─────────────────────────────────────────────────────────
+  function openModal(carId) {
+    const car = CARS.find(c=>c.id===carId);
+    const modal = document.getElementById('car-modal');
+    const info = document.getElementById('modal-info');
+    const mainImg = document.getElementById('modal-main-img');
+    const thumbs = document.getElementById('modal-thumbs');
+    const descDiv = document.getElementById('modal-desc-img');
+
+    mainImg.src = car.images[0];
+    mainImg.alt = `${car.make} ${car.model}`;
+
+    thumbs.innerHTML = car.images.map((src,i)=>
+      `<img class="modal-thumb${i===0?' active':''}" src="${src}" alt="" data-i="${i}">`
+    ).join('');
+    thumbs.querySelectorAll('.modal-thumb').forEach(t=>t.addEventListener('click',()=>{
+      mainImg.src = t.src;
+      thumbs.querySelectorAll('.modal-thumb').forEach(th=>th.classList.remove('active'));
+      t.classList.add('active');
+    }));
+
+    descDiv.innerHTML = `<p>${car.description}</p>`;
+
+    info.innerHTML = `
+      <div class="modal-cat">${car.categoryLabel} · ${car.year}</div>
+      <div class="modal-title">${car.make} ${car.model}</div>
+      <div class="modal-tagline">"${car.tagline}"</div>
+      <div class="modal-perf">
+        <div class="mp-item"><span class="mp-val">${car.perf.power}</span><span class="mp-unit">${car.perf.powerUnit}</span><span class="mp-lbl">Power</span></div>
+        <div class="mp-item"><span class="mp-val">${car.perf.torque}</span><span class="mp-unit">${car.perf.torqueUnit}</span><span class="mp-lbl">Torque</span></div>
+        <div class="mp-item"><span class="mp-val">${car.perf.accel}</span><span class="mp-unit">sec</span><span class="mp-lbl">0–100</span></div>
+        <div class="mp-item"><span class="mp-val">${car.perf.topSpeed}</span><span class="mp-unit">km/h</span><span class="mp-lbl">Top Speed</span></div>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="specs">Specifications</button>
+        <button class="modal-tab" data-tab="features">Features</button>
+        <button class="modal-tab" data-tab="included">What's Included</button>
+        <button class="modal-tab" data-tab="terrain">Terrain</button>
+      </div>
+      <div class="tab-panel active" id="tab-specs">
+        <table class="spec-table">
+          ${car.specs.map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}
+        </table>
+        <table class="spec-table">
+          ${car.dimensions.map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="tab-panel" id="tab-features">
+        <div class="feat-grid">${car.features.map(f=>`<div class="feat-item">${f}</div>`).join('')}</div>
+      </div>
+      <div class="tab-panel" id="tab-included">
+        <div class="inc-list">${car.included.map(i=>`<div class="inc-item">${i}</div>`).join('')}</div>
+      </div>
+      <div class="tab-panel" id="tab-terrain">
+        <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:1rem;line-height:1.6">${car.description}</p>
+        <div class="terrain-tags">${car.terrain.map(t=>`<span class="terrain-tag">✓ ${t}</span>`).join('')}</div>
+      </div>
+      <div class="modal-book-bar">
+        <div>
+          <div class="modal-book-price"><span data-nad="${car.nadPrice}">${formatPrice(car.nadPrice)}</span><sub> / day</sub></div>
+          <div style="font-size:.65rem;color:rgba(255,255,255,.3);margin-top:.2rem">Incl. VAT & Insurance</div>
+        </div>
+        <a href="booking.html?car=${car.id}" class="btn-hud-book">Reserve This Car →</a>
+      </div>`;
+
+    // Tab switching
+    info.querySelectorAll('.modal-tab').forEach(tab=>tab.addEventListener('click',()=>{
+      info.querySelectorAll('.modal-tab,.tab-panel').forEach(el=>el.classList.remove('active'));
+      tab.classList.add('active');
+      info.querySelector('#tab-'+tab.dataset.tab).classList.add('active');
+    }));
+
+    modal.style.display = 'flex';
+    gsap.fromTo('.modal-box',{opacity:0,scale:.95},{opacity:1,scale:1,duration:.4,ease:'power3.out'});
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    gsap.to('.modal-box',{opacity:0,scale:.95,duration:.3,ease:'power2.in',onComplete:()=>{
+      document.getElementById('car-modal').style.display='none';
+      document.body.style.overflow='';
+    }});
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    gsap.registerPlugin(ScrollTrigger);
+    buildCurrencySelects();
+
+    // Cursor
+    if (!('ontouchstart' in window)) {
+      const dot=document.getElementById('cursor-dot'),ol=document.getElementById('cursor-outline');
+      let mx=0,my=0,ox=0,oy=0;
+      window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.set(dot,{x:mx,y:my});});
+      gsap.ticker.add(()=>{ox+=(mx-ox)*.12;oy+=(my-oy)*.12;gsap.set(ol,{x:ox,y:oy});});
+      document.querySelectorAll('a,button,select').forEach(el=>{
+        el.addEventListener('mouseenter',()=>document.body.classList.add('c-hover'));
+        el.addEventListener('mouseleave',()=>document.body.classList.remove('c-hover'));
+      });
+      document.querySelectorAll('.hud-img-wrap,.all-card-img').forEach(el=>{
+        el.addEventListener('mouseenter',()=>document.body.classList.add('c-view'));
+        el.addEventListener('mouseleave',()=>document.body.classList.remove('c-view'));
+      });
+    }
+
+    // Navbar scroll handling
+    const nb = document.getElementById('navbar');
+    window.addEventListener('scroll',()=>{
+      if(window.scrollY > 60) { nb.classList.add('scrolled'); nb.classList.remove('dark'); }
+      else { nb.classList.remove('scrolled'); nb.classList.add('dark'); }
+    });
+
+    // Build dots
+    const dotsEl = document.getElementById('hud-dots');
+    CARS.forEach((_,i)=>{
+      const d = document.createElement('button');
+      d.className = 'hud-dot' + (i===0?' active':'');
+      d.addEventListener('click', () => showCar(i, i>hudIdx?1:-1));
+      dotsEl.appendChild(d);
+    });
+
+    // Build grid
+    buildAllGrid();
+
+    // Keyboard nav
+    window.addEventListener('keydown', e => {
+      if (document.getElementById('car-modal').style.display==='flex') {
+        if (e.key==='Escape') closeModal();
+        return;
+      }
+      if (e.key==='ArrowLeft') showCar((hudIdx-1+CARS.length)%CARS.length, -1);
+      if (e.key==='ArrowRight') showCar((hudIdx+1)%CARS.length, 1);
+    });
+
+    // Prev/Next
+    document.getElementById('hud-prev').addEventListener('click',()=>showCar((hudIdx-1+CARS.length)%CARS.length,-1));
+    document.getElementById('hud-next').addEventListener('click',()=>showCar((hudIdx+1)%CARS.length, 1));
+
+    // Show All toggle
+    const btnShowAll = document.getElementById('btn-show-all');
+    const allSection = document.getElementById('fleet-all');
+    btnShowAll.addEventListener('click',()=>{
+      const showing = allSection.style.display==='block';
+      if (!showing) {
+        allSection.style.display='block';
+        gsap.fromTo(allSection,{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'power3.out'});
+        btnShowAll.textContent = '✕ Hide Grid';
+        btnShowAll.classList.add('active');
+        setTimeout(()=>allSection.scrollIntoView({behavior:'smooth',block:'start'}),100);
+      } else {
+        gsap.to(allSection,{opacity:0,y:-20,duration:.35,ease:'power2.in',onComplete:()=>{allSection.style.display='none';}});
+        btnShowAll.textContent = '⊞ Show All Vehicles';
+        btnShowAll.classList.remove('active');
+      }
+    });
+
+    // All-grid filters
+    document.querySelectorAll('.all-filter').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('.all-filter').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      buildAllGrid(btn.dataset.filter);
+    }));
+
+    // Modal close
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+    // HUD mouse parallax
+    document.getElementById('hud-section').addEventListener('mousemove', e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const nx = (e.clientX - r.left - r.width/2) / (r.width/2);
+      const ny = (e.clientY - r.top - r.height/2) / (r.height/2);
+      gsap.to('#hud-img', { rotateY: nx*6, rotateX: -ny*3, transformPerspective:1200, duration:.7, ease:'power2.out' });
+      gsap.to('#hud-left', { x: nx*-10, y: ny*-5, duration:.9, ease:'power2.out' });
+    });
+    document.getElementById('hud-section').addEventListener('mouseleave',()=>{
+      gsap.to('#hud-img',{rotateX:0,rotateY:0,duration:.7,ease:'elastic.out(1,.5)'});
+      gsap.to('#hud-left',{x:0,y:0,duration:.6,ease:'power2.out'});
+    });
+
+    // Book button links to booking page
+    document.getElementById('hud-book-btn').addEventListener('click',()=>{
+      window.location.href = 'booking.html?car=' + CARS[hudIdx].id;
+    });
+    document.getElementById('hud-specs-btn').addEventListener('click',()=>openModal(CARS[hudIdx].id));
+
+    // Init first car
+    showCar(0, 1);
+    setTimeout(()=>ScrollTrigger.refresh(),300);
+  });
+  </script>
+</body>
+</html>

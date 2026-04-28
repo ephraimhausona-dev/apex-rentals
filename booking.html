@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="description" content="Book a premium car with Apex Rentals — Namibia's finest car hire.">
+  <title>Book a Car | Apex Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="cars-data.js"></script>
+  <style>
+  .page-hdr{padding:10rem var(--pad) 4rem;background:var(--dark);position:relative;overflow:hidden}
+  .page-hdr::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(232,0,29,.05) 1px,transparent 1px);background-size:36px 36px}
+  .page-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+  .page-hdr .breadcrumb{font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1.5rem}
+  .page-hdr .breadcrumb a{color:rgba(255,255,255,.3);transition:color .2s}.page-hdr .breadcrumb a:hover{color:var(--red)}
+  .page-hdr h1{font-family:var(--font-d);font-size:clamp(2.5rem,6vw,5rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:.95}
+  .page-hdr h1 em{font-style:italic;color:var(--red)}
+  .page-hdr p{font-size:.95rem;color:rgba(255,255,255,.45);margin-top:1.25rem;max-width:48ch;line-height:1.7}
+
+  /* BOOKING LAYOUT */
+  .booking-wrap{padding:5rem 0 7rem;background:var(--gray-50)}
+  .booking-layout{display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start}
+  /* Steps */
+  .steps-header{margin-bottom:2.5rem}
+  .steps-header h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.02em}
+  .step-tabs{display:flex;gap:0;margin-bottom:2rem;border-bottom:1px solid var(--gray-200)}
+  .step-tab{display:flex;align-items:center;gap:.6rem;padding:.75rem 1.5rem;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);background:transparent;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;position:relative}
+  .step-tab .tab-num{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0}
+  .step-tab.active{color:var(--red);border-bottom-color:var(--red)}
+  .step-tab.done{color:var(--black)}
+  .step-tab.done .tab-num{background:var(--black);border-color:var(--black);color:var(--white)}
+  .step-panel{display:none}.step-panel.active{display:block}
+  /* Form panel */
+  .form-panel{background:var(--white);padding:2rem;border:1px solid var(--gray-200)}
+  .form-panel h3{font-family:var(--font-d);font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+  .form-panel>p{font-size:.82rem;color:var(--gray-600);margin-bottom:1.5rem;line-height:1.6}
+  .fg{margin-bottom:1rem}
+  .fg label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-600);margin-bottom:.4rem}
+  .fg input,.fg select,.fg textarea{width:100%;padding:.75rem 1rem;border:1px solid var(--gray-200);background:var(--white);font-family:var(--font-b);font-size:.875rem;color:var(--black);outline:none;appearance:none;transition:border-color .2s}
+  .fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230A0A0A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;background-color:var(--white);padding-right:2.5rem}
+  .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red)}
+  .fg textarea{resize:vertical;min-height:90px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  .step-nav{display:flex;gap:.75rem;margin-top:1.5rem;justify-content:space-between}
+  .btn-next{padding:.85rem 2rem;background:var(--black);color:var(--white);border:none;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s}
+  .btn-next:hover{background:var(--red)}
+  .btn-back{padding:.85rem 1.5rem;background:transparent;border:1px solid var(--gray-200);color:var(--gray-600);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+  .btn-back:hover{border-color:var(--black);color:var(--black)}
+  /* Car selector cards */
+  .car-select-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem}
+  .car-select-card{border:1.5px solid var(--gray-200);padding:.75rem;cursor:none;transition:border-color .2s;position:relative}
+  .car-select-card:hover{border-color:var(--gray-400)}
+  .car-select-card.selected{border-color:var(--red);background:rgba(232,0,29,.02)}
+  .car-select-card img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:.6rem}
+  .car-select-card h4{font-family:var(--font-d);font-size:.85rem;font-weight:700;margin-bottom:.2rem}
+  .car-select-card .csc-price{font-size:.75rem;color:var(--red);font-weight:600}
+  .car-select-card .csc-spec{font-size:.65rem;color:var(--gray-400);margin-top:.15rem}
+  .car-select-card .csc-check{position:absolute;top:.5rem;right:.5rem;width:18px;height:18px;background:var(--red);border-radius:50%;display:none;align-items:center;justify-content:center;color:var(--white);font-size:.65rem}
+  .car-select-card.selected .csc-check{display:flex}
+  /* Summary sidebar */
+  .sidebar{display:flex;flex-direction:column;gap:1.25rem}
+  .summary-card{background:var(--white);padding:1.5rem;border:1px solid var(--gray-200)}
+  .summary-card h4{font-family:var(--font-d);font-size:1rem;font-weight:700;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--gray-200)}
+  .sum-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--gray-600);margin-bottom:.6rem}
+  .sum-row span:last-child{font-weight:500;color:var(--black)}
+  .sum-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:.75rem;border-top:1px solid var(--gray-200);margin-top:.5rem}
+  .sum-total-lbl{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-400)}
+  .sum-total-amt{font-family:var(--font-d);font-size:1.8rem;font-weight:900;color:var(--black)}
+  .sum-note{font-size:.68rem;color:var(--gray-400);margin-top:.6rem;line-height:1.5}
+  .includes-list{display:flex;flex-direction:column;gap:.5rem}
+  .inc-item{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--gray-600)}
+  .inc-item::before{content:'✓';color:var(--red);font-weight:700}
+  .btn-submit{width:100%;padding:1.1rem;background:var(--red);color:var(--white);border:none;font-size:.82rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem;transition:background .2s,box-shadow .2s}
+  .btn-submit:hover{background:var(--red-dark);box-shadow:0 8px 32px rgba(232,0,29,.28)}
+  .btn-submit:disabled{opacity:.6}
+  /* Success state */
+  .success-state{display:none;text-align:center;padding:3rem 2rem;background:var(--white);border:1px solid var(--gray-200)}
+  .success-icon{width:64px;height:64px;background:var(--black);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;color:var(--white);font-size:1.5rem}
+  .success-state h3{font-family:var(--font-d);font-size:1.5rem;font-weight:700;margin-bottom:.75rem}
+  .success-state p{color:var(--gray-600);line-height:1.7;font-size:.9rem;margin-bottom:1.5rem}
+  /* FAQ */
+  .faq{padding:5rem 0;background:var(--white)}
+  .faq h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-bottom:3rem}
+  .faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .faq-item{border-top:1px solid var(--gray-200);padding-top:1rem}
+  .faq-q{font-size:.9rem;font-weight:600;margin-bottom:.5rem}
+  .faq-a{font-size:.85rem;color:var(--gray-600);line-height:1.7}
+  @media(max-width:1024px){.booking-layout{grid-template-columns:1fr}.faq-grid{grid-template-columns:1fr}.car-select-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.step-tab span:not(.tab-num){display:none}.car-select-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="loader"><div class="loader-logo"><span>A</span>pex Rentals</div><div class="loader-tagline">Reserve Your Drive</div><div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div><div class="loader-pct" id="loader-pct">0%</div></div>
+  <div id="page-transition"></div>
+  <div id="cursor-dot"></div><div id="cursor-outline"></div>
+
+  <nav class="navbar dark" id="navbar">
+    <a href="index.html" class="nav-logo"><span>A</span>pex Rentals</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li><li><a href="fleet.html">Fleet</a></li>
+      <li><a href="booking.html" class="active">Book</a></li><li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-right"><select class="currency-select" id="currency-nav"></select><a href="booking.html" class="nav-cta">Book Now</a></div>
+    <button class="nav-hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="page-hdr">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Book</div>
+      <h1>Reserve Your <em>Drive.</em></h1>
+      <p>Three simple steps. Transparent pricing. No hidden fees. Your vehicle will be ready exactly where you need it.</p>
+    </div>
+  </div>
+
+  <section class="booking-wrap">
+    <div class="container">
+      <div class="booking-layout">
+        <!-- Main form area -->
+        <div>
+          <div class="steps-header">
+            <span class="section-label">Booking</span>
+            <h2>Three Steps to the Road</h2>
+          </div>
+          <div class="step-tabs" id="step-tabs">
+            <button class="step-tab active" data-step="0"><span class="tab-num">1</span><span>Your Dates</span></button>
+            <button class="step-tab" data-step="1"><span class="tab-num">2</span><span>Choose Vehicle</span></button>
+            <button class="step-tab" data-step="2"><span class="tab-num">3</span><span>Your Details</span></button>
+          </div>
+
+          <!-- Step 1: Dates -->
+          <div class="step-panel active" id="panel-0">
+            <div class="form-panel">
+              <h3>When & Where</h3>
+              <p>Select your pickup date, return date, and preferred pickup location.</p>
+              <div class="two-col">
+                <div class="fg"><label>Pickup Date</label><input type="date" id="pickup-date" required></div>
+                <div class="fg"><label>Return Date</label><input type="date" id="return-date" required></div>
+              </div>
+              <div class="fg"><label>Pickup Location</label>
+                <select id="pickup-loc">
+                  <option value="">— Select location —</option>
+                  <option value="windhoek-cbd">Windhoek CBD</option>
+                  <option value="hosea-airport">Hosea Kutako International Airport</option>
+                  <option value="swakopmund">Swakopmund</option>
+                  <option value="walvis-bay">Walvis Bay</option>
+                  <option value="oshakati">Oshakati</option>
+                  <option value="hotel-delivery">Hotel Delivery (Windhoek)</option>
+                </select>
+              </div>
+              <div class="fg"><label>Return Location</label>
+                <select id="return-loc">
+                  <option value="">— Same as pickup —</option>
+                  <option value="windhoek-cbd">Windhoek CBD</option>
+                  <option value="hosea-airport">Hosea Kutako International Airport</option>
+                  <option value="swakopmund">Swakopmund</option>
+                  <option value="walvis-bay">Walvis Bay</option>
+                  <option value="oshakati">Oshakati</option>
+                </select>
+              </div>
+              <div class="step-nav"><span></span><button class="btn-next" id="next-0">Next: Choose Vehicle →</button></div>
+            </div>
+          </div>
+
+          <!-- Step 2: Vehicle -->
+          <div class="step-panel" id="panel-1">
+            <div class="form-panel">
+              <h3>Choose Your Vehicle</h3>
+              <p>Select the car that matches your journey.</p>
+              <div class="car-select-grid" id="car-select-grid"></div>
+              <div class="step-nav">
+                <button class="btn-back" id="back-1">← Back</button>
+                <button class="btn-next" id="next-1">Next: Your Details →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Contact -->
+          <div class="step-panel" id="panel-2">
+            <div class="form-panel">
+              <h3>Your Details</h3>
+              <p>We'll confirm availability and send your booking summary by email.</p>
+              <form id="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                <input type="hidden" name="_subject" value="New Apex Rentals Booking Request">
+                <input type="hidden" name="selected_vehicle" id="form-vehicle">
+                <input type="hidden" name="pickup_date" id="form-pickup">
+                <input type="hidden" name="return_date" id="form-return">
+                <input type="hidden" name="pickup_location" id="form-loc">
+                <input type="hidden" name="estimated_total" id="form-total">
+                <div class="fg"><label>Full Name</label><input type="text" name="name" placeholder="John Doe" required></div>
+                <div class="two-col">
+                  <div class="fg"><label>Email Address</label><input type="email" name="email" placeholder="you@example.com" required></div>
+                  <div class="fg"><label>Phone / WhatsApp</label><input type="tel" name="phone" placeholder="+264 81..."></div>
+                </div>
+                <div class="fg"><label>Nationality / Passport Country</label><input type="text" name="nationality" placeholder="Namibian, South African..."></div>
+                <div class="fg"><label>Driver's Licence Number</label><input type="text" name="licence" placeholder="Optional — for faster processing"></div>
+                <div class="fg"><label>Special Requests</label><textarea name="special_requests" placeholder="Child seat, GPS, early morning pickup, additional driver..."></textarea></div>
+                <div class="step-nav">
+                  <button type="button" class="btn-back" id="back-2">← Back</button>
+                  <button type="submit" class="btn-submit" id="submit-btn">Confirm Reservation</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Success -->
+          <div class="success-state" id="success-state">
+            <div class="success-icon">✓</div>
+            <h3>Reservation Sent!</h3>
+            <p>We've received your request and will confirm availability within 2 hours. Check your email for a summary.</p>
+            <a href="fleet.html" class="btn-next" style="display:inline-flex;justify-content:center">Browse More Vehicles</a>
+          </div>
+        </div>
+
+        <!-- Sidebar Summary -->
+        <div class="sidebar" id="sidebar">
+          <div class="summary-card" id="booking-summary">
+            <h4>Booking Summary</h4>
+            <div id="summary-content">
+              <p style="font-size:.82rem;color:var(--gray-400);line-height:1.6">Your summary will appear here as you complete each step.</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <h4>What's Included</h4>
+            <div class="includes-list">
+              <div class="inc-item">Comprehensive Insurance</div>
+              <div class="inc-item">VAT Included</div>
+              <div class="inc-item">Unlimited km (Namibia)</div>
+              <div class="inc-item">GPS Navigation Unit</div>
+              <div class="inc-item">24/7 Roadside Assistance</div>
+              <div class="inc-item">Airport/Hotel Delivery</div>
+            </div>
+          </div>
+          <div class="summary-card" style="background:var(--black);color:var(--white);border-color:var(--black)">
+            <h4 style="color:var(--white);border-bottom-color:rgba(255,255,255,.1)">Need Help?</h4>
+            <p style="font-size:.82rem;color:rgba(255,255,255,.5);line-height:1.6;margin-bottom:1rem">Our team is available 24/7 to assist with your booking.</p>
+            <a href="https://wa.me/264810000000" class="btn-hud-book" style="display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:var(--red);color:var(--white)" target="_blank" rel="noopener">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              WhatsApp Us
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <div class="container">
+      <span class="section-label">Questions</span>
+      <h2>Frequently Asked</h2>
+      <div class="faq-grid">
+        <div class="faq-item"><div class="faq-q">What documents do I need to hire a car?</div><div class="faq-a">A valid driver's licence, passport or national ID, and a credit or debit card for the security deposit. International licences are accepted.</div></div>
+        <div class="faq-item"><div class="faq-q">Is insurance included in the price?</div><div class="faq-a">Yes. All vehicles include comprehensive basic insurance and VAT. Optional excess waiver and premium cover are available on request.</div></div>
+        <div class="faq-item"><div class="faq-q">Can I drive into neighbouring countries?</div><div class="faq-a">Cross-border travel (South Africa, Botswana, Zambia, Zimbabwe) is available with advance arrangement. Additional documentation and fees may apply.</div></div>
+        <div class="faq-item"><div class="faq-q">Do you offer airport delivery?</div><div class="faq-a">Yes. We deliver to Hosea Kutako International Airport and Eros Airport. Your car will be waiting when you land.</div></div>
+        <div class="faq-item"><div class="faq-q">What is the minimum rental period?</div><div class="faq-a">Our minimum rental is 1 day. Discounts apply for rentals of 7 days or more. Contact us for corporate and long-term rates.</div></div>
+        <div class="faq-item"><div class="faq-q">What happens if the car breaks down?</div><div class="faq-a">Call our 24/7 roadside assistance line immediately. We guarantee a replacement vehicle or assistance within 4 hours anywhere in Namibia.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div><div class="footer-logo"><span>A</span>pex Rentals</div><p class="footer-tagline">Namibia's most trusted premium car hire.</p></div>
+        <div class="footer-col"><h4>Fleet</h4><ul><li><a href="fleet.html">Luxury SUVs</a></li><li><a href="fleet.html">Sports Cars</a></li><li><a href="fleet.html">4x4s</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="booking.html">Book</a></li><li><a href="#">Terms</a></li></ul></div>
+        <div class="footer-col"><h4>Locations</h4><ul><li><a href="#">Windhoek</a></li><li><a href="#">Swakopmund</a></li><li><a href="#">Airport</a></li></ul></div>
+        <div class="footer-col footer-contact"><h4>Contact</h4><p><strong>Apex Rentals (Pty) Ltd</strong><br>123 Independence Avenue<br>Windhoek West, Namibia<br><br><strong>Tel:</strong> +264 61 000 0000<br><strong>Email:</strong> info@apexrentals.na</p></div>
+      </div>
+      <div class="footer-currency-row"><label>Currency</label><select class="currency-select" id="currency-footer"></select></div>
+      <div class="footer-bottom"><p>© 2026 Apex Rentals (Pty) Ltd.</p><p><a href="#">Terms apply.</a></p></div>
+    </div>
+  </footer>
+
+  <script>
+  function buildCurrencySelects() {
+    document.querySelectorAll('.currency-select').forEach(sel => {
+      Object.entries(CURRENCIES).forEach(([code,c]) => { const o=document.createElement('option'); o.value=code; o.textContent=`${c.flag} ${code}`; sel.appendChild(o); });
+      sel.addEventListener('change', e => { activeCurrency=e.target.value; document.querySelectorAll('.currency-select').forEach(s=>s.value=activeCurrency); updateSummary(); });
+    });
+  }
+  (function(){const bar=document.getElementById('loader-bar'),pct=document.getElementById('loader-pct');let p=0;const iv=setInterval(()=>{p+=Math.random()*18;if(p>88)p=88;bar.style.width=p+'%';pct.textContent=Math.floor(p)+'%';},120);function done(){clearInterval(iv);bar.style.width='100%';pct.textContent='100%';setTimeout(()=>gsap.to('#loader',{yPercent:-100,duration:.85,ease:'power3.inOut',onComplete:()=>document.getElementById('loader').style.display='none'}),280);}document.readyState==='complete'?done():window.addEventListener('load',done);})();
+  gsap.set('#page-transition',{scaleY:1,transformOrigin:'top'});gsap.to('#page-transition',{scaleY:0,duration:.5,ease:'power3.out',delay:.1});
+  document.querySelectorAll('a[href]').forEach(link=>{const href=link.getAttribute('href');if(!href||href.startsWith('#')||href.startsWith('http')||href.startsWith('mailto')||href.startsWith('tel'))return;link.addEventListener('click',e=>{e.preventDefault();gsap.to('#page-transition',{scaleY:1,transformOrigin:'bottom',duration:.4,ease:'power2.in',onComplete:()=>window.location.href=href});});});
+
+  // Booking state
+  let currentStep = 0;
+  let selectedCarId = null;
+
+  // Pre-select car from URL param
+  const urlParams = new URLSearchParams(window.location.search);
+  const preselectedCar = urlParams.get('car');
+
+  function goStep(n) {
+    document.getElementById('panel-'+currentStep).classList.remove('active');
+    document.querySelectorAll('.step-tab')[currentStep].classList.remove('active');
+    document.querySelectorAll('.step-tab')[currentStep].classList.add('done');
+    currentStep = n;
+    document.getElementById('panel-'+currentStep).classList.add('active');
+    document.querySelectorAll('.step-tab').forEach((t,i)=>{
+      t.classList.remove('active');
+      if(i===currentStep) t.classList.add('active');
+    });
+    gsap.fromTo('#panel-'+currentStep,{opacity:0,y:20},{opacity:1,y:0,duration:.4,ease:'power3.out'});
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const pickup = document.getElementById('pickup-date').value;
+    const ret = document.getElementById('return-date').value;
+    const loc = document.getElementById('pickup-loc');
+    const days = pickup && ret ? Math.max(1, Math.round((new Date(ret)-new Date(pickup))/86400000)) : null;
+    const car = selectedCarId ? CARS.find(c=>c.id===selectedCarId) : null;
+    let html = '';
+    if (pickup) html += `<div class="sum-row"><span>Pickup</span><span>${new Date(pickup).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></div>`;
+    if (ret) html += `<div class="sum-row"><span>Return</span><span>${new Date(ret).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></div>`;
+    if (days) html += `<div class="sum-row"><span>Duration</span><span>${days} day${days>1?'s':''}</span></div>`;
+    if (loc.value) html += `<div class="sum-row"><span>Location</span><span>${loc.options[loc.selectedIndex].text}</span></div>`;
+    if (car) {
+      html += `<div class="sum-row"><span>Vehicle</span><span>${car.make} ${car.model}</span></div>`;
+      html += `<div class="sum-row"><span>Daily Rate</span><span>${formatPrice(car.nadPrice)}</span></div>`;
+      if (days) {
+        const total = car.nadPrice * days;
+        html += `<div class="sum-total"><span class="sum-total-lbl">Total Estimate</span><span class="sum-total-amt">${formatPrice(total)}</span></div>`;
+        html += `<p class="sum-note">*Indicative. Final price confirmed at collection. Includes VAT & basic insurance.</p>`;
+        document.getElementById('form-total').value = formatPrice(total);
+      }
+    }
+    if (!html) html = '<p style="font-size:.82rem;color:var(--gray-400);line-height:1.6">Your summary will appear here as you complete each step.</p>';
+    document.getElementById('summary-content').innerHTML = html;
+  }
+
+  function buildCarGrid() {
+    const grid = document.getElementById('car-select-grid');
+    CARS.forEach(car => {
+      const card = document.createElement('div');
+      card.className = 'car-select-card' + (car.id===preselectedCar?' selected':'');
+      card.dataset.id = car.id;
+      card.innerHTML = `
+        <div class="csc-check">✓</div>
+        <img src="${car.images[0]}" alt="${car.make} ${car.model}" loading="lazy">
+        <h4>${car.make} ${car.model}</h4>
+        <div class="csc-price">${formatPrice(car.nadPrice)}<span style="font-weight:400;color:var(--gray-400)"> / day</span></div>
+        <div class="csc-spec">${car.perf.power}${car.perf.powerUnit} · ${car.categoryLabel}</div>`;
+      if (car.id === preselectedCar) selectedCarId = car.id;
+      card.addEventListener('click',()=>{
+        document.querySelectorAll('.car-select-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedCarId = car.id;
+        updateSummary();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    buildCurrencySelects();
+    buildCarGrid();
+
+    // Navbar scroll
+    const nb = document.getElementById('navbar');
+    window.addEventListener('scroll',()=>{if(window.scrollY>60){nb.classList.add('scrolled');nb.classList.remove('dark');}else{nb.classList.remove('scrolled');nb.classList.add('dark');}});
+
+    // Cursor
+    if (!('ontouchstart' in window)){const dot=document.getElementById('cursor-dot'),ol=document.getElementById('cursor-outline');let mx=0,my=0,ox=0,oy=0;window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.set(dot,{x:mx,y:my});});gsap.ticker.add(()=>{ox+=(mx-ox)*.12;oy+=(my-oy)*.12;gsap.set(ol,{x:ox,y:oy});});document.querySelectorAll('a,button,select,.car-select-card').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('c-hover'));el.addEventListener('mouseleave',()=>document.body.classList.remove('c-hover'));});}
+
+    // Date inputs
+    const today = new Date().toISOString().split('T')[0];
+    const pickupIn = document.getElementById('pickup-date');
+    const returnIn = document.getElementById('return-date');
+    pickupIn.min = today; returnIn.min = today;
+    pickupIn.addEventListener('change',()=>{returnIn.min=pickupIn.value;updateSummary();});
+    returnIn.addEventListener('change', updateSummary);
+    document.getElementById('pickup-loc').addEventListener('change', updateSummary);
+
+    // Step navigation
+    document.getElementById('next-0').addEventListener('click',()=>{
+      if (!pickupIn.value || !returnIn.value) { alert('Please select both pickup and return dates.'); return; }
+      if (new Date(returnIn.value) <= new Date(pickupIn.value)) { alert('Return date must be after pickup date.'); return; }
+      goStep(1);
+    });
+    document.getElementById('back-1').addEventListener('click',()=>goStep(0));
+    document.getElementById('next-1').addEventListener('click',()=>{
+      if (!selectedCarId) { alert('Please select a vehicle.'); return; }
+      document.getElementById('form-vehicle').value = CARS.find(c=>c.id===selectedCarId)?.make + ' ' + CARS.find(c=>c.id===selectedCarId)?.model;
+      document.getElementById('form-pickup').value = pickupIn.value;
+      document.getElementById('form-return').value = returnIn.value;
+      document.getElementById('form-loc').value = document.getElementById('pickup-loc').value;
+      goStep(2);
+    });
+    document.getElementById('back-2').addEventListener('click',()=>goStep(1));
+
+    // Form submit
+    document.getElementById('booking-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.textContent = 'Sending…'; btn.disabled = true;
+      try {
+        const res = await fetch(e.target.action,{method:'POST',body:new FormData(e.target),headers:{Accept:'application/json'}});
+        if (res.ok) {
+          document.getElementById('panel-2').style.display='none';
+          document.getElementById('success-state').style.display='block';
+          gsap.fromTo('#success-state',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:'power3.out'});
+          document.querySelectorAll('.step-tab').forEach(t=>{t.classList.remove('active');t.classList.add('done');});
+        } else throw new Error();
+      } catch {
+        btn.textContent='Error — Try Again'; btn.style.background='var(--red-dark)'; btn.disabled=false;
+      }
+    });
+
+    // Pre-select step 1 if car already chosen
+    if (preselectedCar) { updateSummary(); }
+    updateSummary();
+  });
+  </script>
+</body>
+</html>

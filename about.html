@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="description" content="About Apex Rentals — Namibia's premier premium car hire company.">
+  <title>About Us | Apex Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="cars-data.js"></script>
+  <style>
+  .page-hdr{padding:10rem var(--pad) 5rem;background:var(--dark);position:relative;overflow:hidden}
+  .page-hdr::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(232,0,29,.05) 1px,transparent 1px);background-size:36px 36px}
+  .page-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+  .page-hdr .breadcrumb{font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1.5rem}
+  .page-hdr .breadcrumb a{color:rgba(255,255,255,.3);transition:color .2s}.page-hdr .breadcrumb a:hover{color:var(--red)}
+  .page-hdr h1{font-family:var(--font-d);font-size:clamp(2.5rem,6vw,5.5rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:.95;max-width:14ch}
+  .page-hdr h1 em{font-style:italic;color:var(--red)}
+  /* STORY */
+  .story{padding:8rem 0;background:var(--white)}
+  .story-inner{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+  .story-img-stack{position:relative;height:560px}
+  .story-img-main{position:absolute;top:0;left:0;width:80%;height:82%;object-fit:cover}
+  .story-img-accent{position:absolute;bottom:0;right:0;width:55%;height:52%;object-fit:cover;border:6px solid var(--white)}
+  .story-img-badge{position:absolute;top:2rem;right:1rem;width:90px;height:90px;background:var(--red);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:var(--white)}
+  .story-img-badge .n{font-family:var(--font-d);font-size:2rem;font-weight:900;line-height:1}
+  .story-img-badge .l{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+  .story-text .section-label{margin-bottom:1.25rem}
+  .story-text h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,3rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:1.5rem}
+  .story-text p{font-size:.95rem;color:var(--gray-600);line-height:1.85;margin-bottom:1.25rem}
+  /* STATS */
+  .stats-section{padding:6rem 0;background:var(--black)}
+  .stats-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06)}
+  .stat-block{background:var(--black);padding:3rem 2rem;text-align:center}
+  .stat-block .n{font-family:var(--font-d);font-size:clamp(3rem,5vw,5rem);font-weight:900;color:var(--white);display:block;line-height:1}
+  .stat-block .l{font-size:.72rem;color:rgba(255,255,255,.4);letter-spacing:.14em;text-transform:uppercase;margin-top:.5rem;display:block}
+  /* VALUES */
+  .values-section{padding:8rem 0;background:var(--gray-50)}
+  .values-section h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;letter-spacing:-.02em;margin-bottom:3.5rem}
+  .values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .value-card{padding:2.25rem;background:var(--white);border:1px solid var(--gray-200);opacity:0}
+  .value-card-num{font-family:var(--font-d);font-size:3rem;font-weight:900;color:var(--gray-200);line-height:1;margin-bottom:1rem}
+  .value-card h3{font-family:var(--font-d);font-size:1.1rem;font-weight:700;margin-bottom:.6rem}
+  .value-card p{font-size:.85rem;color:var(--gray-600);line-height:1.75}
+  /* CONTACT */
+  .contact{padding:8rem 0;background:var(--white)}
+  .contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:5rem}
+  .contact-info h2{font-family:var(--font-d);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;letter-spacing:-.02em;margin-bottom:1.5rem;line-height:1.1}
+  .contact-info p{font-size:.95rem;color:var(--gray-600);line-height:1.8;margin-bottom:1.5rem}
+  .contact-details{display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem}
+  .contact-detail{display:flex;gap:1rem;align-items:flex-start}
+  .contact-detail-icon{width:36px;height:36px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--red)}
+  .contact-detail-text strong{display:block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:.2rem}
+  .contact-detail-text span{font-size:.9rem;color:var(--black)}
+  .locations-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+  .location-tag{padding:.75rem 1rem;background:var(--gray-50);border:1px solid var(--gray-200);font-size:.82rem;font-weight:500}
+  .location-tag strong{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:.2rem}
+  /* Contact Form */
+  .contact-form-wrap{background:var(--gray-50);padding:2.5rem;border:1px solid var(--gray-200)}
+  .contact-form-wrap h3{font-family:var(--font-d);font-size:1.3rem;font-weight:700;margin-bottom:1.5rem}
+  .fg{margin-bottom:1rem}
+  .fg label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-600);margin-bottom:.4rem}
+  .fg input,.fg select,.fg textarea{width:100%;padding:.75rem 1rem;border:1px solid var(--gray-200);background:var(--white);font-family:var(--font-b);font-size:.875rem;color:var(--black);outline:none;transition:border-color .2s}
+  .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red)}
+  .fg textarea{resize:vertical;min-height:120px}
+  .btn-submit-contact{width:100%;padding:1rem;background:var(--red);color:var(--white);border:none;font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:.5rem;transition:background .2s,box-shadow .2s}
+  .btn-submit-contact:hover{background:var(--red-dark);box-shadow:0 8px 32px rgba(232,0,29,.28)}
+  /* CTA RED */
+  .about-cta{padding:6rem 0;background:var(--dark);text-align:center;position:relative;overflow:hidden}
+  .about-cta::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(232,0,29,.05) 1px,transparent 1px);background-size:36px 36px}
+  .about-cta h2{font-family:var(--font-d);font-size:clamp(2rem,4vw,3.5rem);font-weight:900;color:var(--white);letter-spacing:-.02em;margin-bottom:1.25rem;position:relative}
+  .about-cta p{color:rgba(255,255,255,.5);margin-bottom:2rem;line-height:1.7;position:relative}
+  .about-cta .btn-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;position:relative}
+  @media(max-width:1024px){.story-inner{grid-template-columns:1fr}.story-img-stack{height:360px}.values-grid{grid-template-columns:1fr 1fr}.contact-inner{grid-template-columns:1fr}.stats-inner{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.values-grid{grid-template-columns:1fr}.stats-inner{grid-template-columns:1fr 1fr}.locations-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="loader"><div class="loader-logo"><span>A</span>pex Rentals</div><div class="loader-tagline">Our Story</div><div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div><div class="loader-pct" id="loader-pct">0%</div></div>
+  <div id="page-transition"></div>
+  <div id="cursor-dot"></div><div id="cursor-outline"></div>
+
+  <nav class="navbar dark" id="navbar">
+    <a href="index.html" class="nav-logo"><span>A</span>pex Rentals</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li><li><a href="fleet.html">Fleet</a></li>
+      <li><a href="booking.html">Book</a></li><li><a href="about.html" class="active">About</a></li>
+    </ul>
+    <div class="nav-right"><select class="currency-select" id="currency-nav"></select><a href="booking.html" class="nav-cta">Book Now</a></div>
+    <button class="nav-hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="page-hdr">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; About</div>
+      <h1>Born in Namibia.<em>Built for the Road.</em></h1>
+    </div>
+  </div>
+
+  <!-- Story -->
+  <section class="story">
+    <div class="container">
+      <div class="story-inner">
+        <div class="story-img-stack">
+          <img class="story-img-main" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&q=85" alt="Apex Rentals fleet">
+          <img class="story-img-accent" src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=85" alt="Premium interior">
+          <div class="story-img-badge"><span class="n">8+</span><span class="l">Years<br>Serving<br>Namibia</span></div>
+        </div>
+        <div class="story-text">
+          <span class="section-label">Our Story</span>
+          <h2>The Standard That Others Aspire To</h2>
+          <p>Apex Rentals was founded with one obsession: to make premium car hire accessible across Namibia without compromise. When our founder arrived in Windhoek and couldn't find a hire car that matched the country's extraordinary landscapes, he went out and built the solution himself.</p>
+          <p>From a single vehicle in 2016 to a fleet spanning the length of Namibia, we've never wavered from that original mission. Every car we add to the fleet is chosen for one reason — because it belongs in Namibia, and Namibia deserves nothing less.</p>
+          <p>We believe that how you arrive matters. Whether you're meeting clients in Windhoek, exploring Etosha at dawn, or watching the Sossusvlei sunset from behind the wheel of something extraordinary — the vehicle is part of the memory.</p>
+          <a href="booking.html" class="btn-primary">Start Your Journey <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-inner">
+        <div class="stat-block"><span class="n" data-target="8" data-suffix="+">0+</span><span class="l">Years in Namibia</span></div>
+        <div class="stat-block"><span class="n" data-target="47" data-suffix="+">0+</span><span class="l">Premium Vehicles</span></div>
+        <div class="stat-block"><span class="n" data-target="2400" data-suffix="+">0+</span><span class="l">Happy Clients</span></div>
+        <div class="stat-block"><span class="n" data-target="6" data-suffix="">0</span><span class="l">Cities Covered</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="values-section">
+    <div class="container">
+      <span class="section-label">Our Values</span>
+      <h2>What We Stand For</h2>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-card-num">01</div>
+          <h3>Curated Excellence</h3>
+          <p>Every car in our fleet is under 3 years old, chosen for its combination of performance, luxury, and suitability for Namibia's diverse terrain. No compromises, no exceptions.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-card-num">02</div>
+          <h3>Total Transparency</h3>
+          <p>The price you see is the price you pay. Insurance, VAT, unlimited kilometres — all included upfront. We believe trust is built on honesty, not hidden fees.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-card-num">03</div>
+          <h3>Delivered to You</h3>
+          <p>Airport, hotel, or doorstep — we bring the vehicle to you. Our team operates across Namibia and guarantees your car is ready exactly when and where you need it.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-card-num">04</div>
+          <h3>24/7 Support</h3>
+          <p>Our roadside assistance team operates around the clock. If anything goes wrong anywhere in Namibia, we guarantee a response within 4 hours — or a replacement vehicle.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-card-num">05</div>
+          <h3>Local Knowledge</h3>
+          <p>We know Namibia better than anyone. Our team provides personalised route recommendations, fuel stop planning, and terrain advice tailored to your journey.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-card-num">06</div>
+          <h3>Prepared & Pristine</h3>
+          <p>Every vehicle is professionally detailed, mechanically inspected, and fully fuelled before collection. We don't cut corners — because neither should your experience.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact">
+    <div class="container">
+      <div class="contact-inner">
+        <div class="contact-info">
+          <span class="section-label">Get in Touch</span>
+          <h2>We'd Love to Hear From You</h2>
+          <p>Whether you have a booking question, need advice on which vehicle suits your itinerary, or want to arrange a corporate account — our team is ready.</p>
+          <div class="contact-details">
+            <div class="contact-detail">
+              <div class="contact-detail-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+              <div class="contact-detail-text"><strong>Address</strong><span>123 Independence Avenue, Windhoek West, Namibia 9000</span></div>
+            </div>
+            <div class="contact-detail">
+              <div class="contact-detail-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></div>
+              <div class="contact-detail-text"><strong>Telephone</strong><span>+264 61 000 0000</span></div>
+            </div>
+            <div class="contact-detail">
+              <div class="contact-detail-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
+              <div class="contact-detail-text"><strong>WhatsApp</strong><span>+264 81 000 0000</span></div>
+            </div>
+            <div class="contact-detail">
+              <div class="contact-detail-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+              <div class="contact-detail-text"><strong>Email</strong><span>info@apexrentals.na</span></div>
+            </div>
+          </div>
+          <strong style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:1rem">Our Locations</strong>
+          <div class="locations-grid">
+            <div class="location-tag"><strong>Main Office</strong>Windhoek CBD</div>
+            <div class="location-tag"><strong>Airport</strong>Hosea Kutako Int'l</div>
+            <div class="location-tag"><strong>Coastal</strong>Swakopmund</div>
+            <div class="location-tag"><strong>Coastal</strong>Walvis Bay</div>
+            <div class="location-tag"><strong>Northern</strong>Oshakati</div>
+            <div class="location-tag"><strong>On Request</strong>Hotel Delivery</div>
+          </div>
+        </div>
+        <div>
+          <div class="contact-form-wrap">
+            <h3>Send Us a Message</h3>
+            <form id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+              <input type="hidden" name="_subject" value="Apex Rentals Contact Form">
+              <div class="fg"><label>Full Name</label><input type="text" name="name" placeholder="John Doe" required></div>
+              <div class="fg"><label>Email</label><input type="email" name="email" placeholder="you@example.com" required></div>
+              <div class="fg"><label>Subject</label>
+                <select name="subject">
+                  <option value="">— Select a topic —</option>
+                  <option>General Enquiry</option><option>Booking Question</option>
+                  <option>Corporate Account</option><option>Fleet Partnership</option>
+                  <option>Feedback</option>
+                </select>
+              </div>
+              <div class="fg"><label>Message</label><textarea name="message" placeholder="How can we help you?" required></textarea></div>
+              <button type="submit" class="btn-submit-contact" id="contact-submit">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="about-cta">
+    <div class="container">
+      <h2>Ready to Drive?</h2>
+      <p>Browse the fleet and reserve your vehicle in minutes.</p>
+      <div class="btn-actions">
+        <a href="fleet.html" class="btn-primary">Explore the Fleet <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="booking.html" class="btn-ghost">Book Now</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div><div class="footer-logo"><span>A</span>pex Rentals</div><p class="footer-tagline">Namibia's most trusted premium car hire. Drive. Elevated.</p><div class="social-icons"><a href="https://wa.me/264810000000" class="social-icon" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a><a href="#" class="social-icon" aria-label="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a></div></div>
+        <div class="footer-col"><h4>Fleet</h4><ul><li><a href="fleet.html">Luxury SUVs</a></li><li><a href="fleet.html">Sports Cars</a></li><li><a href="fleet.html">Hatchbacks</a></li><li><a href="fleet.html">4x4 / Off-Road</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="booking.html">Book a Car</a></li><li><a href="#">Terms & Conditions</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+        <div class="footer-col"><h4>Locations</h4><ul><li><a href="#">Windhoek</a></li><li><a href="#">Swakopmund</a></li><li><a href="#">Walvis Bay</a></li><li><a href="#">Airport</a></li><li><a href="#">Oshakati</a></li></ul></div>
+        <div class="footer-col footer-contact"><h4>Contact</h4><p><strong>Apex Rentals (Pty) Ltd</strong><br>123 Independence Avenue<br>Windhoek West, Namibia<br><br><strong>Tel:</strong> +264 61 000 0000<br><strong>Email:</strong> info@apexrentals.na</p></div>
+      </div>
+      <div class="footer-currency-row"><label>Currency</label><select class="currency-select" id="currency-footer"></select></div>
+      <div class="footer-bottom"><p>© 2026 Apex Rentals (Pty) Ltd. All rights reserved.</p><p><a href="#">Terms apply.</a></p></div>
+    </div>
+  </footer>
+
+  <script>
+  function buildCurrencySelects(){document.querySelectorAll('.currency-select').forEach(sel=>{Object.entries(CURRENCIES).forEach(([code,c])=>{const o=document.createElement('option');o.value=code;o.textContent=`${c.flag} ${code}`;sel.appendChild(o);});sel.addEventListener('change',e=>{activeCurrency=e.target.value;document.querySelectorAll('.currency-select').forEach(s=>s.value=activeCurrency);});})}
+  (function(){const bar=document.getElementById('loader-bar'),pct=document.getElementById('loader-pct');let p=0;const iv=setInterval(()=>{p+=Math.random()*18;if(p>88)p=88;bar.style.width=p+'%';pct.textContent=Math.floor(p)+'%';},120);function done(){clearInterval(iv);bar.style.width='100%';pct.textContent='100%';setTimeout(()=>gsap.to('#loader',{yPercent:-100,duration:.85,ease:'power3.inOut',onComplete:()=>document.getElementById('loader').style.display='none'}),280);}document.readyState==='complete'?done():window.addEventListener('load',done);})();
+  gsap.set('#page-transition',{scaleY:1,transformOrigin:'top'});gsap.to('#page-transition',{scaleY:0,duration:.5,ease:'power3.out',delay:.1});
+  document.querySelectorAll('a[href]').forEach(link=>{const href=link.getAttribute('href');if(!href||href.startsWith('#')||href.startsWith('http')||href.startsWith('mailto')||href.startsWith('tel'))return;link.addEventListener('click',e=>{e.preventDefault();gsap.to('#page-transition',{scaleY:1,transformOrigin:'bottom',duration:.4,ease:'power2.in',onComplete:()=>window.location.href=href});});});
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    gsap.registerPlugin(ScrollTrigger);
+    buildCurrencySelects();
+    const lenis=new Lenis({duration:1.4,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+    const nb=document.getElementById('navbar');
+    window.addEventListener('scroll',()=>{if(window.scrollY>60){nb.classList.add('scrolled');nb.classList.remove('dark');}else{nb.classList.remove('scrolled');nb.classList.add('dark');}});
+    if(!('ontouchstart' in window)){const dot=document.getElementById('cursor-dot'),ol=document.getElementById('cursor-outline');let mx=0,my=0,ox=0,oy=0;window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.set(dot,{x:mx,y:my});});gsap.ticker.add(()=>{ox+=(mx-ox)*.12;oy+=(my-oy)*.12;gsap.set(ol,{x:ox,y:oy});});document.querySelectorAll('a,button,select').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('c-hover'));el.addEventListener('mouseleave',()=>document.body.classList.remove('c-hover'));});}
+    // Value cards reveal
+    gsap.utils.toArray('.value-card').forEach((el,i)=>{gsap.fromTo(el,{opacity:0,y:40},{opacity:1,y:0,duration:.65,ease:'power3.out',delay:i*.06,scrollTrigger:{trigger:'.values-grid',start:'top 85%',once:true}});});
+    // Story images
+    gsap.fromTo('.story-img-main',{opacity:0,x:-40},{opacity:1,x:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.story-inner',start:'top 80%',once:true}});
+    gsap.fromTo('.story-img-accent',{opacity:0,x:40},{opacity:1,x:0,duration:1,delay:.2,ease:'power3.out',scrollTrigger:{trigger:'.story-inner',start:'top 80%',once:true}});
+    gsap.fromTo('.story-text',{opacity:0,x:50},{opacity:1,x:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.story-inner',start:'top 80%',once:true}});
+    // Counters
+    document.querySelectorAll('.stat-block .n[data-target]').forEach(el=>{const target=parseInt(el.dataset.target),suffix=el.dataset.suffix||'';ScrollTrigger.create({trigger:el,start:'top 85%',once:true,onEnter:()=>{const o={v:0};gsap.to(o,{v:target,duration:2.2,ease:'power2.out',onUpdate(){el.textContent=Math.round(o.v).toLocaleString()+suffix;}});}});});
+    // Contact form
+    document.getElementById('contact-form').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('contact-submit');btn.textContent='Sending…';btn.disabled=true;try{const r=await fetch(e.target.action,{method:'POST',body:new FormData(e.target),headers:{Accept:'application/json'}});if(r.ok){btn.textContent='✓ Message Sent!';btn.style.background='#16a34a';e.target.reset();setTimeout(()=>{btn.textContent='Send Message';btn.style.background='';btn.disabled=false;},5000);}else throw new Error();}catch{btn.textContent='Error — Try Again';btn.disabled=false;}});
+    setTimeout(()=>ScrollTrigger.refresh(),250);
+  });
+  </script>
+</body>
+</html>
